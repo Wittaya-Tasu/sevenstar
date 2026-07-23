@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเลข 7 ตัว 4 ฐาน</title>
+    <!-- โหลดไลบรารี html2canvas สำหรับแปลง HTML เป็นรูปภาพ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --border-color: #bdc3c7;
+            --bg-color: #ecf0f1;
+        }
+        body {
+            font-family: 'Sarabun', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        /* จัด Toolbar และ Header ให้อยู่ชิดซ้ายตามการจัดระเบียบงาน */
+        .toolbar, .header-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 800px;
+        }
+        .form-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #1a252f;
+        }
+        
+        /* พื้นที่สำหรับออกรูปภาพ (Main Chart + Taksa Panel) */
+        #export-area {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            width: fit-content;
+        }
+
+        /* โครงสร้าง Main Chart 7 คอลัมน์ 11 แถว */
+        .main-chart {
+            display: grid;
+            grid-template-columns: repeat(7, 80px);
+            gap: 2px;
+            background-color: var(--border-color);
+            border: 2px solid var(--border-color);
+        }
+        .chart-cell {
+            background-color: white;
+            height: 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+        }
+        .chart-cell:hover {
+            background-color: #f1f8ff;
+        }
+        .cell-title {
+            font-size: 10px;
+            color: #7f8c8d;
+        }
+        .cell-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* โครงสร้าง Taksa Panel (3x3) */
+        .taksa-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            grid-template-rows: repeat(3, 80px);
+            gap: 2px;
+            background-color: var(--border-color);
+            border: 2px solid var(--border-color);
+        }
+        .taksa-cell {
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px;
+        }
+        .taksa-cell.empty {
+            background-color: var(--bg-color);
+        }
+        .taksa-top, .taksa-bottom { font-size: 11px; color: #e67e22; }
+        .taksa-mid { font-size: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="form-group">
+            <button onclick="exportToImage()">📸 บันทึกเป็นรูปภาพ</button>
+            <button onclick="resetData()" style="background-color: #95a5a6;">🔄 คืนค่าตั้งต้น</button>
+        </div>
+    </div>
+
+    <!-- Header Panel -->
+    <div class="header-panel">
+        <div class="form-group">
+            <label>วันเกิด:</label>
+            <input type="date" id="birthDate">
+            <label>เวลาเกิด:</label>
+            <input type="time" id="birthTime">
+            <button onclick="calculateChart()">คำนวณผังดวง</button>
+        </div>
+        <div class="form-group" style="margin-top: 10px;">
+            <span>อายุเต็ม: <strong id="fullAge">-</strong> ปี</span>
+            <span>อายุย่าง: <strong id="runningAge">-</strong> ปี</span>
+        </div>
+    </div>
+
+    <!-- พื้นที่แผนผัง (ส่วนที่จะถูกบันทึกเป็นภาพ) -->
+    <div id="export-area">
+        <!-- Main Chart -->
+        <div id="mainChart" class="main-chart">
+            <!-- ข้อมูลจะถูก Render ผ่าน JavaScript -->
+        </div>
+
+        <!-- Taksa Panel -->
+        <div id="taksaPanel" class="taksa-panel">
+            <!-- ข้อมูลจะถูก Render ผ่าน JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // ----------------------------------------------------
+        // 1. ตัวแปรและ Mapping พื้นฐาน (อ้างอิง KB-001 ถึง KB-005)
+        // ----------------------------------------------------
+        const houseNamesR1 = ["อัตตะ", "หินะ", "ธนัง", "ปิตา", "มาตา", "โภคา", "มัชฌิมา"];
+        const houseNamesR3 = ["ตนุ", "กดุมภะ", "สหัชชะ", "พันธุ", "ปุตตะ", "อริ", "ปัตนิ"];
+        const houseNamesR5 = ["มรณะ", "ศุภะ", "กัมมะ", "ลาภะ", "พยายะ", "ทาสา", "ทาสี"];
+
+        // ตำแหน่งคงที่ตารางทักษา (KB-003)
+        const taksaGridPositions = [
+            1, 2, 3,
+            6, null, 4,
+            8, 5, 7
+        ];
+
+        // ----------------------------------------------------
+        // 2. ฟังก์ชันเรนเดอร์โครงสร้าง Main Chart (KB-002)
+        // ----------------------------------------------------
+        function renderMainChart() {
+            const chartContainer = document.getElementById("mainChart");
+            chartContainer.innerHTML = ''; 
+
+            // วนลูปสร้าง 11 แถว x 7 คอลัมน์
+            for (let r = 1; r <= 11; r++) {
+                for (let c = 1; c <= 7; c++) {
+                    let cell = document.createElement('div');
+                    cell.className = 'chart-cell';
+                    cell.dataset.row = `R${r}`;
+                    cell.dataset.col = c;
+                    
+                    let titleText = '';
+                    if(r === 1) titleText = houseNamesR1[c-1];
+                    if(r === 3) titleText = houseNamesR3[c-1];
+                    if(r === 5) titleText = houseNamesR5[c-1];
+                    
+                    if(titleText) {
+                        cell.innerHTML = `<span class="cell-title">${titleText}</span><span class="cell-value" id="val-R${r}-C${c}">-</span>`;
+                    } else {
+                        cell.innerHTML = `<span class="cell-value" id="val-R${r}-C${c}">-</span>`;
+                    }
+
+                    // เพิ่ม Event การคลิกเพื่อเตรียมทำระบบ Highlight สายโยง
+                    cell.onclick = () => highlightRelations(`R${r}`, c);
+                    chartContainer.appendChild(cell);
+                }
+            }
+        }
+
+        // ----------------------------------------------------
+        // 3. ฟังก์ชันเรนเดอร์ Taksa Panel (KB-003)
+        // ----------------------------------------------------
+        function renderTaksaPanel() {
+            const taksaContainer = document.getElementById("taksaPanel");
+            taksaContainer.innerHTML = '';
+
+            taksaGridPositions.forEach(num => {
+                let cell = document.createElement('div');
+                if (num === null) {
+                    cell.className = 'taksa-cell empty';
+                } else {
+                    cell.className = 'taksa-cell';
+                    cell.innerHTML = `
+                        <span class="taksa-top" id="taksa-orig-${num}">-</span>
+                        <span class="taksa-mid">${num}</span>
+                        <span class="taksa-bottom" id="taksa-trans-${num}">-</span>
+                    `;
+                }
+                taksaContainer.appendChild(cell);
+            });
+        }
+
+        // ----------------------------------------------------
+        // 4. ฟังก์ชันหลักสำหรับคำนวณ (เตรียมเชื่อม Logic KB-001 - KB-005)
+        // ----------------------------------------------------
+        function calculateChart() {
+            const birthDate = document.getElementById("birthDate").value;
+            if(!birthDate) {
+                alert("กรุณาเลือกวันเกิด");
+                return;
+            }
+            
+            // TODO: สร้างระบบหาเลขฐาน (วัน/เดือน/ปีนักษัตร) ตามกฎ 13 เมษายน KB-001
+            // TODO: สร้างตรรกะเดินทักษาเดิมและจร (บริวาร -> อายุ -> เดช...) KB-003
+            // TODO: คำนวณผลรวม R8 และแปลงชื่อดาว R9 (KB-004)
+            // TODO: ตรวจสอบความสัมพันธ์คู่ดาว R10, R11 (KB-005)
+            
+            console.log("เริ่มคำนวณดวงชะตา...");
+            // โค้ดส่วนนี้จะนำ Data Mapping มาอัปเดตลงใน DOM (innerHTML ของ id="val-Rx-Cx")
+        }
+
+        function highlightRelations(row, col) {
+            console.log(`คลิกที่ Row: ${row}, Col: ${col} - เตรียมคำนวณสายโยง (สามเหลี่ยม)`);
+            // TODO: ล้าง Highlight เดิม และเพิ่ม Class ให้ช่องที่มีเลขตรงกันใน R2, R4, R6
+        }
+
+        function resetData() {
+            document.getElementById("birthDate").value = '';
+            document.getElementById("birthTime").value = '';
+            document.getElementById("fullAge").innerText = '-';
+            document.getElementById("runningAge").innerText = '-';
+            renderMainChart();
+            renderTaksaPanel();
+        }
+
+        // ----------------------------------------------------
+        // 5. ฟังก์ชันส่งออกเป็นรูปภาพ (อิงโครงสร้างที่เตรียมไว้)
+        // ----------------------------------------------------
+        function exportToImage() {
+            const targetElement = document.getElementById("export-area");
+            
+            html2canvas(targetElement, {
+                backgroundColor: "#ffffff",
+                scale: 2 // เพิ่มความละเอียดภาพ
+            }).then(canvas => {
+                let link = document.createElement('a');
+                link.download = 'chart-7stars.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            }).catch(err => {
+                console.error("เกิดข้อผิดพลาดในการบันทึกภาพ:", err);
+                alert("ไม่สามารถบันทึกภาพได้ กรุณาลองใหม่อีกครั้ง");
+            });
+        }
+
+        // ทำงานครั้งแรกเมื่อโหลดหน้าเว็บ
+        window.onload = () => {
+            renderMainChart();
+            renderTaksaPanel();
+        };
+    </script>
+</body>
+</html>
