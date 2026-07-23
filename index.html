@@ -228,37 +228,93 @@
         }
 
         // ----------------------------------------------------
-        // 4. ฟังก์ชันหลักสำหรับคำนวณ (เตรียมเชื่อม Logic KB-001 - KB-005)
-        // ----------------------------------------------------
-        function calculateChart() {
-            const birthDate = document.getElementById("birthDate").value;
-            if(!birthDate) {
-                alert("กรุณาเลือกวันเกิด");
-                return;
-            }
-            
-            // TODO: สร้างระบบหาเลขฐาน (วัน/เดือน/ปีนักษัตร) ตามกฎ 13 เมษายน KB-001
-            // TODO: สร้างตรรกะเดินทักษาเดิมและจร (บริวาร -> อายุ -> เดช...) KB-003
-            // TODO: คำนวณผลรวม R8 และแปลงชื่อดาว R9 (KB-004)
-            // TODO: ตรวจสอบความสัมพันธ์คู่ดาว R10, R11 (KB-005)
-            
-            console.log("เริ่มคำนวณดวงชะตา...");
-            // โค้ดส่วนนี้จะนำ Data Mapping มาอัปเดตลงใน DOM (innerHTML ของ id="val-Rx-Cx")
-        }
+// 4. ฟังก์ชันหลักสำหรับคำนวณ (เชื่อม Logic KB-001)
+// ----------------------------------------------------
 
-        function highlightRelations(row, col) {
-            console.log(`คลิกที่ Row: ${row}, Col: ${col} - เตรียมคำนวณสายโยง (สามเหลี่ยม)`);
-            // TODO: ล้าง Highlight เดิม และเพิ่ม Class ให้ช่องที่มีเลขตรงกันใน R2, R4, R6
-        }
+// ตารางแปลงเดือนเป็นเลข (ม.ค. = 2 ... ธ.ค. = 1) 
+const monthBaseNumbers = [2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 1];
 
-        function resetData() {
-            document.getElementById("birthDate").value = '';
-            document.getElementById("birthTime").value = '';
-            document.getElementById("fullAge").innerText = '-';
-            document.getElementById("runningAge").innerText = '-';
-            renderMainChart();
-            renderTaksaPanel();
+// ตารางแปลงปีนักษัตรเป็นเลข (ชวด=1, ฉลู=2 ... กุน=5) 
+const zodiacNumbers = [1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5];
+const zodiacNames = ["ชวด", "ฉลู", "ขาล", "เถาะ", "มะโรง", "มะเส็ง", "มะเมีย", "มะแม", "วอก", "ระกา", "จอ", "กุน"];
+
+// ฟังก์ชันสำหรับสร้างลำดับตัวเลข 7 ช่อง (เรียง 1-7 แล้ววนกลับไป 1 ใหม่)
+function getSequence(base) {
+    let seq = [];
+    for (let i = 0; i < 7; i++) {
+        let num = base + i;
+        if (num > 7) num = num % 7;
+        if (num === 0) num = 7;
+        seq.push(num);
+    }
+    return seq;
+}
+
+// ฟังก์ชันสำหรับนำตัวเลข 7 ตัวไปใส่ในแต่ละคอลัมน์ของ Main Chart
+function populateRow(rowPrefix, sequence) {
+    for (let c = 1; c <= 7; c++) {
+        const cell = document.getElementById(`val-${rowPrefix}-C${c}`);
+        if (cell) {
+            cell.innerText = sequence[c - 1];
         }
+    }
+}
+
+function calculateChart() {
+    const birthDateStr = document.getElementById("birthDate").value;
+    if (!birthDateStr) {
+        alert("กรุณาเลือกวันเกิด");
+        return;
+    }
+
+    const bDate = new Date(birthDateStr);
+    const bYear = bDate.getFullYear();
+    const bMonth = bDate.getMonth(); // 0 = มกราคม, 11 = ธันวาคม
+    const bDay = bDate.getDate();
+
+    // 1. คำนวณเลขวัน (อาทิตย์ = 1, ..., เสาร์ = 7)
+    const dayNumber = bDate.getDay() + 1;
+
+    // 2. คำนวณเลขเดือน
+    const monthNumber = monthBaseNumbers[bMonth];
+
+    // 3. คำนวณปีนักษัตร (เปลี่ยนปี 13 เมษายน)
+    let adjustedYear = bYear;
+    if (bMonth < 3 || (bMonth === 3 && bDay < 13)) {
+        adjustedYear -= 1;
+    }
+    const diffFromBase = adjustedYear - 1984; // 1984 (2527) = ปีชวด
+    const zodiacIndex = ((diffFromBase % 12) + 12) % 12;
+    const yearNumber = zodiacNumbers[zodiacIndex];
+
+    // 4. คำนวณอายุ
+    const today = new Date();
+    let fullAge = today.getFullYear() - bYear;
+    if (today.getMonth() < bMonth || (today.getMonth() === bMonth && today.getDate() < bDay)) {
+        fullAge -= 1;
+    }
+    const runningAge = fullAge + 1;
+
+    // อัปเดตอายุบนหน้าจอ
+    document.getElementById("fullAge").innerText = fullAge;
+    document.getElementById("runningAge").innerText = runningAge;
+
+    // 5. สร้างลำดับเลขตั้งต้นทั้ง 7 คอลัมน์
+    const daySeq = getSequence(dayNumber);
+    const monthSeq = getSequence(monthNumber);
+    const yearSeq = getSequence(yearNumber);
+
+    // 6. แสดงผลลงใน Main Chart (R2, R4, R6)
+    populateRow("R2", daySeq);
+    populateRow("R4", monthSeq);
+    populateRow("R6", yearSeq);
+
+    // TODO: สร้างตรรกะเดินทักษาเดิมและจร (บริวาร -> อายุ -> เดช...) KB-003
+    // TODO: คำนวณผลรวม R8 และแปลงชื่อดาว R9 (KB-004)
+    // TODO: ตรวจสอบความสัมพันธ์คู่ดาว R10, R11 (KB-005)
+
+    console.log(`คำนวณเสร็จสิ้น: ฐานวัน=${dayNumber}, ฐานเดือน=${monthNumber}, ฐานปี=${yearNumber} (${zodiacNames[zodiacIndex]})`);
+}
 
         // ----------------------------------------------------
         // 5. ฟังก์ชันส่งออกเป็นรูปภาพ (อิงโครงสร้างที่เตรียมไว้)
