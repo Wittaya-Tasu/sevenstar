@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> ระบบเลข 7 ตัว 4 ฐาน</title>
+    <title>.ระบบเลข 7 ตัว 4 ฐาน</title>
     <!-- โหลดไลบรารี html2canvas สำหรับแปลง HTML เป็นรูปภาพ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
@@ -128,7 +128,7 @@
         </div>
     </div>
 
- <!-- Header Panel -->
+    <!-- Header Panel -->
     <div class="header-panel">
         <div class="form-group">
             <label>วันเกิด:</label>
@@ -233,243 +233,260 @@
                 taksaContainer.appendChild(cell);
             });
         }
-// ==========================================
-// ส่วนเพิ่มเติม: ตรรกะอ้างอิงสำหรับ Main Chart แถว R7 ถึง R11
-// ==========================================
-
-// ชื่อดาวพื้นฐาน 1-7 สำหรับแสดงในแถว R7
-const basicStarNames = ["", "อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
-
-// ตารางกำลังดาวและการแปลงเป็นเลขดาว (R8 -> R9)
-const starPowerMap = {
-    3: { name: "อังคาร", star: 3 },
-    4: { name: "พุธ", star: 4 },
-    5: { name: "พฤหัส", star: 5 },
-    6: { name: "อาทิตย์", star: 1 },
-    7: { name: "เสาร์", star: 7 },
-    8: { name: "อังคาร", star: 3 },
-    9: { name: "พระเกตุ", star: null }, // ไม่แปลงดาว
-    10: { name: "เสาร์", star: 7 },
-    11: { name: "ราชาโชค", star: null }, // ไม่แปลงดาว
-    12: { name: "ราหู", star: 8 },
-    13: { name: "มหาอุตต์", star: null }, // ไม่แปลงดาว
-    14: { name: "จักรพรรดิ์", star: null }, // ไม่แปลงดาว
-    15: { name: "จันทร์", star: 2 },
-    16: { name: "โสฬส", star: null }, // ไม่แปลงดาว
-    17: { name: "พุธ", star: 4 },
-    18: { name: "มหาจักรพรรดิ์", star: null }, // ไม่แปลงดาว
-    19: { name: "พฤหัส", star: 5 },
-    20: { name: "เสาร์", star: 7 },
-    21: { name: "ศุกร์", star: 6 }
-};
-
-// ฟังก์ชันตรวจสอบความสัมพันธ์ของดาว
-function getRelationships(baseStar, mappedStar) {
-    if (!mappedStar) return []; // ถ้าเป็นผลรวมพิเศษ (null) ไม่ต้องคำนวณ
-    
-    let rels = [];
-    
-    // 1. กำลังตัวเอง (เลขเดียวกัน)
-    if (baseStar === mappedStar) {
-        rels.push("กำลังตัวเอง");
-        return rels; // หยุดตรวจถ้าเป็นกำลังตัวเอง
-    }
-
-    // สร้างคีย์สำหรับเทียบ เช่น "1-3" (เลขน้อยขึ้นก่อนเสมอ)
-    const pair = `${Math.min(baseStar, mappedStar)}-${Math.max(baseStar, mappedStar)}`;
-
-    // 2. ตรวจคู่มิตร
-    const friends = ["1-2", "3-4", "5-6", "7-8"];
-    if (friends.includes(pair)) {
-        rels.push("คู่มิตร");
-    }
-
-    // 3. ตรวจคู่ศัตรู
-    const enemies = ["1-3", "2-5", "4-8", "6-7"];
-    if (enemies.includes(pair)) {
-        rels.push("คู่ศัตรู");
-    }
-
-    // 4. ตรวจคู่ธาตุ
-    const elements = {
-        "1-3": "ธาตุไฟ",
-        "2-5": "ธาตุน้ำ",
-        "4-8": "ธาตุลม",
-        "6-7": "ธาตุดิน"
-    };
-    if (elements[pair]) {
-        rels.push(elements[pair]);
-    }
-
-    return rels;
-}
-        // ----------------------------------------------------
-// 4. ฟังก์ชันหลักสำหรับคำนวณ (เชื่อม Logic KB-001)
-// ----------------------------------------------------
-
-// ตารางแปลงเดือนเป็นเลข (ม.ค. = 2 ... ธ.ค. = 1) 
-const monthBaseNumbers = [2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 1];
-
-// ตารางแปลงปีนักษัตรเป็นเลข (ชวด=1, ฉลู=2 ... กุน=5) 
-const zodiacNumbers = [1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5];
-const zodiacNames = ["ชวด", "ฉลู", "ขาล", "เถาะ", "มะโรง", "มะเส็ง", "มะเมีย", "มะแม", "วอก", "ระกา", "จอ", "กุน"];
-
-// ฟังก์ชันสำหรับสร้างลำดับตัวเลข 7 ช่อง (เรียง 1-7 แล้ววนกลับไป 1 ใหม่)
-function getSequence(base) {
-    let seq = [];
-    for (let i = 0; i < 7; i++) {
-        let num = base + i;
-        if (num > 7) num = num % 7;
-        if (num === 0) num = 7;
-        seq.push(num);
-    }
-    return seq;
-}
-
-// ฟังก์ชันสำหรับนำตัวเลข 7 ตัวไปใส่ในแต่ละคอลัมน์ของ Main Chart
-function populateRow(rowPrefix, sequence) {
-    for (let c = 1; c <= 7; c++) {
-        const cell = document.getElementById(`val-${rowPrefix}-C${c}`);
-        if (cell) {
-            cell.innerText = sequence[c - 1];
-        }
-    }
-}
 
         // ==========================================
-// ส่วนเพิ่มเติม: ระบบทักษาเดิมและทักษาจร (KB-003)
-// ==========================================
-const taksaNames = ["บริวาร", "อายุ", "เดช", "ศรี", "มูละ", "อุตสาหะ", "มนตรี", "กาลี"];
+        // ส่วนเพิ่มเติม: ตรรกะอ้างอิงสำหรับ Main Chart แถว R7 ถึง R11
+        // ==========================================
 
-// เส้นทางการวางชื่อทักษาเดิม
-const taksaOriginalPath = [1, 2, 3, 4, 7, 5, 8, 6];
+        // ชื่อดาวพื้นฐาน 1-7 สำหรับแสดงในแถว R7
+        const basicStarNames = ["", "อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
 
-// เส้นทางการนับอายุสำหรับทักษาจร (มีเลข 5 สองครั้ง)
-const taksaTransitPath = [1, 5, 2, 3, 4, 7, 5, 8, 6];
+        // ตารางกำลังดาวและการแปลงเป็นเลขดาว (R8 -> R9)
+        const starPowerMap = {
+            3: { name: "อังคาร", star: 3 },
+            4: { name: "พุธ", star: 4 },
+            5: { name: "พฤหัส", star: 5 },
+            6: { name: "อาทิตย์", star: 1 },
+            7: { name: "เสาร์", star: 7 },
+            8: { name: "อังคาร", star: 3 },
+            9: { name: "พระเกตุ", star: null }, // ไม่แปลงดาว
+            10: { name: "เสาร์", star: 7 },
+            11: { name: "ราชาโชค", star: null }, // ไม่แปลงดาว
+            12: { name: "ราหู", star: 8 },
+            13: { name: "มหาอุตต์", star: null }, // ไม่แปลงดาว
+            14: { name: "จักรพรรดิ์", star: null }, // ไม่แปลงดาว
+            15: { name: "จันทร์", star: 2 },
+            16: { name: "โสฬส", star: null }, // ไม่แปลงดาว
+            17: { name: "พุธ", star: 4 },
+            18: { name: "มหาจักรพรรดิ์", star: null }, // ไม่แปลงดาว
+            19: { name: "พฤหัส", star: 5 },
+            20: { name: "เสาร์", star: 7 },
+            21: { name: "ศุกร์", star: 6 }
+        };
 
-function calculateTaksa(dayNumber, fullAge, runningAge) {
-    // --- 1. คำนวณทักษาเดิม ---
-    const origStartIndex = taksaOriginalPath.indexOf(dayNumber);
-    for (let i = 0; i < 8; i++) {
-        const currentPosIndex = (origStartIndex + i) % 8;
-        const posNum = taksaOriginalPath[currentPosIndex];
-        const cell = document.getElementById(`taksa-orig-${posNum}`);
-        if (cell) {
-            cell.innerText = taksaNames[i];
+        // ฟังก์ชันตรวจสอบความสัมพันธ์ของดาว
+        function getRelationships(baseStar, mappedStar) {
+            if (!mappedStar) return []; // ถ้าเป็นผลรวมพิเศษ (null) ไม่ต้องคำนวณ
+            
+            let rels = [];
+            
+            // 1. กำลังตัวเอง (เลขเดียวกัน)
+            if (baseStar === mappedStar) {
+                rels.push("กำลังตัวเอง");
+                return rels; // หยุดตรวจถ้าเป็นกำลังตัวเอง
+            }
+
+            // สร้างคีย์สำหรับเทียบ เช่น "1-3" (เลขน้อยขึ้นก่อนเสมอ)
+            const pair = `${Math.min(baseStar, mappedStar)}-${Math.max(baseStar, mappedStar)}`;
+
+            // 2. ตรวจคู่มิตร
+            const friends = ["1-2", "3-4", "5-6", "7-8"];
+            if (friends.includes(pair)) {
+                rels.push("คู่มิตร");
+            }
+
+            // 3. ตรวจคู่ศัตรู
+            const enemies = ["1-3", "2-5", "4-8", "6-7"];
+            if (enemies.includes(pair)) {
+                rels.push("คู่ศัตรู");
+            }
+
+            // 4. ตรวจคู่ธาตุ
+            const elements = {
+                "1-3": "ธาตุไฟ",
+                "2-5": "ธาตุน้ำ",
+                "4-8": "ธาตุลม",
+                "6-7": "ธาตุดิน"
+            };
+            if (elements[pair]) {
+                rels.push(elements[pair]);
+            }
+
+            return rels;
         }
-    }
 
-    // --- 2. คำนวณทักษาจร ---
-    const ageModeSelect = document.getElementById("ageMode");
-    const ageToUse = (ageModeSelect && ageModeSelect.value === "full") ? fullAge : runningAge;
+        // ----------------------------------------------------
+        // 4. ฟังก์ชันหลักสำหรับคำนวณ (เชื่อม Logic KB-001)
+        // ----------------------------------------------------
 
-    let transitStartIndex = taksaTransitPath.indexOf(dayNumber);
-    if (dayNumber === 5) {
-        transitStartIndex = 6; 
-    }
+        // ตารางแปลงเดือนเป็นเลข (ม.ค. = 2 ... ธ.ค. = 1) 
+        const monthBaseNumbers = [2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 1];
 
-    const finalTransitIndex = (transitStartIndex + ageToUse - 1) % 9;
-    const newBariwanNum = taksaTransitPath[finalTransitIndex];
+        // ตารางแปลงปีนักษัตรเป็นเลข (ชวด=1, ฉลู=2 ... กุน=5) 
+        const zodiacNumbers = [1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5];
+        const zodiacNames = ["ชวด", "ฉลู", "ขาล", "เถาะ", "มะโรง", "มะเส็ง", "มะเมีย", "มะแม", "วอก", "ระกา", "จอ", "กุน"];
 
-    const transitNameStartIndex = taksaOriginalPath.indexOf(newBariwanNum);
-    for (let i = 0; i < 8; i++) {
-        const currentPosIndex = (transitNameStartIndex + i) % 8;
-        const posNum = taksaOriginalPath[currentPosIndex];
-        const cell = document.getElementById(`taksa-trans-${posNum}`);
-        if (cell) {
-            cell.innerText = taksaNames[i];
-            cell.style.color = taksaNames[i] === "กาลี" ? "red" : (taksaNames[i] === "ศรี" ? "green" : "#e67e22");
+        // ฟังก์ชันสำหรับสร้างลำดับตัวเลข 7 ช่อง (เรียง 1-7 แล้ววนกลับไป 1 ใหม่)
+        function getSequence(base) {
+            let seq = [];
+            for (let i = 0; i < 7; i++) {
+                let num = base + i;
+                if (num > 7) num = num % 7;
+                if (num === 0) num = 7;
+                seq.push(num);
+            }
+            return seq;
         }
-    }
-}
 
-function calculateChart() {
-    const birthDateStr = document.getElementById("birthDate").value;
-    if (!birthDateStr) {
-        alert("กรุณาเลือกวันเกิด");
-        return;
-    }
-
-    const bDate = new Date(birthDateStr);
-    const bYear = bDate.getFullYear();
-    const bMonth = bDate.getMonth(); // 0 = มกราคม, 11 = ธันวาคม
-    const bDay = bDate.getDate();
-
-    // 1. คำนวณเลขวัน (อาทิตย์ = 1, ..., เสาร์ = 7)
-    const dayNumber = bDate.getDay() + 1;
-
-    // 2. คำนวณเลขเดือน
-    const monthNumber = monthBaseNumbers[bMonth];
-
-    // 3. คำนวณปีนักษัตร (เปลี่ยนปี 13 เมษายน)
-    let adjustedYear = bYear;
-    if (bMonth < 3 || (bMonth === 3 && bDay < 13)) {
-        adjustedYear -= 1;
-    }
-    const diffFromBase = adjustedYear - 1984; // 1984 (2527) = ปีชวด
-    const zodiacIndex = ((diffFromBase % 12) + 12) % 12;
-    const yearNumber = zodiacNumbers[zodiacIndex];
-
-    // 4. คำนวณอายุ
-    const today = new Date();
-    let fullAge = today.getFullYear() - bYear;
-    if (today.getMonth() < bMonth || (today.getMonth() === bMonth && today.getDate() < bDay)) {
-        fullAge -= 1;
-    }
-    const runningAge = fullAge + 1;
-
-    // อัปเดตอายุบนหน้าจอ
-    document.getElementById("fullAge").innerText = fullAge;
-    document.getElementById("runningAge").innerText = runningAge;
-
-    // 5. สร้างลำดับเลขตั้งต้นทั้ง 7 คอลัมน์
-    const daySeq = getSequence(dayNumber);
-    const monthSeq = getSequence(monthNumber);
-    const yearSeq = getSequence(yearNumber);
-
-    // 6. แสดงผลลงใน Main Chart (R2, R4, R6)
-    populateRow("R2", daySeq);
-    populateRow("R4", monthSeq);
-    populateRow("R6", yearSeq);
-
-    // TODO: สร้างตรรกะเดินทักษาเดิมและจร (บริวาร -> อายุ -> เดช...) KB-003
-    // TODO: คำนวณผลรวม R8 และแปลงชื่อดาว R9 (KB-004)
-    // TODO: ตรวจสอบความสัมพันธ์คู่ดาว R10, R11 (KB-005)
-// 7. คำนวณแถวที่เหลือ (R7 ถึง R11) ทีละคอลัมน์
-    for (let c = 1; c <= 7; c++) {
-        const valR2 = daySeq[c - 1];
-        const valR4 = monthSeq[c - 1];
-        const valR6 = yearSeq[c - 1];
-
-        // R7: แสดงชื่อดาวของแถวปีเกิด
-        document.getElementById(`val-R7-C${c}`).innerText = basicStarNames[valR6];
-
-        // R8: คำนวณผลรวม (วัน + เดือน + ปี)
-        const sumR8 = valR2 + valR4 + valR6;
-        document.getElementById(`val-R8-C${c}`).innerText = sumR8;
-
-        // R9: แสดงชื่อกำลังดาว
-        const powerData = starPowerMap[sumR8];
-        document.getElementById(`val-R9-C${c}`).innerText = powerData.name;
-
-        // R10 & R11: คำนวณและแสดงความสัมพันธ์คู่ดาว
-        const rels = getRelationships(valR6, powerData.star);
-        const cellR10 = document.getElementById(`val-R10-C${c}`);
-        const cellR11 = document.getElementById(`val-R11-C${c}`);
-
-        if (rels.length === 0) {
-            cellR10.innerText = "—";
-            cellR11.innerText = "—";
-        } else if (rels.length === 1) {
-            cellR10.innerText = rels[0];
-            cellR11.innerText = "—";
-        } else if (rels.length === 2) {
-            cellR10.innerText = rels[0];
-            cellR11.innerText = rels[1];
+        // ฟังก์ชันสำหรับนำตัวเลข 7 ตัวไปใส่ในแต่ละคอลัมน์ของ Main Chart
+        function populateRow(rowPrefix, sequence) {
+            for (let c = 1; c <= 7; c++) {
+                const cell = document.getElementById(`val-${rowPrefix}-C${c}`);
+                if (cell) {
+                    cell.innerText = sequence[c - 1];
+                }
+            }
         }
-    }
-    console.log(`คำนวณเสร็จสิ้น: ฐานวัน=${dayNumber}, ฐานเดือน=${monthNumber}, ฐานปี=${yearNumber} (${zodiacNames[zodiacIndex]})`);
-}
+
+        // ==========================================
+        // ส่วนเพิ่มเติม: ระบบทักษาเดิมและทักษาจร (KB-003)
+        // ==========================================
+        const taksaNames = ["บริวาร", "อายุ", "เดช", "ศรี", "มูละ", "อุตสาหะ", "มนตรี", "กาลี"];
+
+        // เส้นทางการวางชื่อทักษาเดิม
+        const taksaOriginalPath = [1, 2, 3, 4, 7, 5, 8, 6];
+
+        // เส้นทางการนับอายุสำหรับทักษาจร (มีเลข 5 สองครั้ง)
+        const taksaTransitPath = [1, 5, 2, 3, 4, 7, 5, 8, 6];
+
+        function calculateTaksa(dayNumber, fullAge, runningAge) {
+            // --- 1. คำนวณทักษาเดิม ---
+            const origStartIndex = taksaOriginalPath.indexOf(dayNumber);
+            for (let i = 0; i < 8; i++) {
+                const currentPosIndex = (origStartIndex + i) % 8;
+                const posNum = taksaOriginalPath[currentPosIndex];
+                const cell = document.getElementById(`taksa-orig-${posNum}`);
+                if (cell) {
+                    cell.innerText = taksaNames[i];
+                }
+            }
+
+            // --- 2. คำนวณทักษาจร ---
+            const ageModeSelect = document.getElementById("ageMode");
+            const ageToUse = (ageModeSelect && ageModeSelect.value === "full") ? fullAge : runningAge;
+
+            let transitStartIndex = taksaTransitPath.indexOf(dayNumber);
+            if (dayNumber === 5) {
+                transitStartIndex = 6; 
+            }
+
+            const finalTransitIndex = (transitStartIndex + ageToUse - 1) % 9;
+            const newBariwanNum = taksaTransitPath[finalTransitIndex];
+
+            const transitNameStartIndex = taksaOriginalPath.indexOf(newBariwanNum);
+            for (let i = 0; i < 8; i++) {
+                const currentPosIndex = (transitNameStartIndex + i) % 8;
+                const posNum = taksaOriginalPath[currentPosIndex];
+                const cell = document.getElementById(`taksa-trans-${posNum}`);
+                if (cell) {
+                    cell.innerText = taksaNames[i];
+                    cell.style.color = taksaNames[i] === "กาลี" ? "red" : (taksaNames[i] === "ศรี" ? "green" : "#e67e22");
+                }
+            }
+        }
+
+        // ฟังก์ชันล้างค่า
+        function highlightRelations(row, col) {
+            console.log(`คลิกที่ Row: ${row}, Col: ${col} - เตรียมคำนวณสายโยง (สามเหลี่ยม)`);
+        }
+
+        function resetData() {
+            document.getElementById("birthDate").value = '';
+            document.getElementById("birthTime").value = '';
+            document.getElementById("fullAge").innerText = '-';
+            document.getElementById("runningAge").innerText = '-';
+            renderMainChart();
+            renderTaksaPanel();
+        }
+
+        function calculateChart() {
+            const birthDateStr = document.getElementById("birthDate").value;
+            if (!birthDateStr) {
+                alert("กรุณาเลือกวันเกิด");
+                return;
+            }
+
+            const bDate = new Date(birthDateStr);
+            const bYear = bDate.getFullYear();
+            const bMonth = bDate.getMonth(); // 0 = มกราคม, 11 = ธันวาคม
+            const bDay = bDate.getDate();
+
+            // 1. คำนวณเลขวัน (อาทิตย์ = 1, ..., เสาร์ = 7)
+            const dayNumber = bDate.getDay() + 1;
+
+            // 2. คำนวณเลขเดือน
+            const monthNumber = monthBaseNumbers[bMonth];
+
+            // 3. คำนวณปีนักษัตร (เปลี่ยนปี 13 เมษายน)
+            let adjustedYear = bYear;
+            if (bMonth < 3 || (bMonth === 3 && bDay < 13)) {
+                adjustedYear -= 1;
+            }
+            const diffFromBase = adjustedYear - 1984; // 1984 (2527) = ปีชวด
+            const zodiacIndex = ((diffFromBase % 12) + 12) % 12;
+            const yearNumber = zodiacNumbers[zodiacIndex];
+
+            // 4. คำนวณอายุ
+            const today = new Date();
+            let fullAge = today.getFullYear() - bYear;
+            if (today.getMonth() < bMonth || (today.getMonth() === bMonth && today.getDate() < bDay)) {
+                fullAge -= 1;
+            }
+            const runningAge = fullAge + 1;
+
+            // อัปเดตอายุบนหน้าจอ
+            document.getElementById("fullAge").innerText = fullAge;
+            document.getElementById("runningAge").innerText = runningAge;
+
+            // 5. สร้างลำดับเลขตั้งต้นทั้ง 7 คอลัมน์
+            const daySeq = getSequence(dayNumber);
+            const monthSeq = getSequence(monthNumber);
+            const yearSeq = getSequence(yearNumber);
+
+            // 6. แสดงผลลงใน Main Chart (R2, R4, R6)
+            populateRow("R2", daySeq);
+            populateRow("R4", monthSeq);
+            populateRow("R6", yearSeq);
+
+            // 7. คำนวณแถวที่เหลือ (R7 ถึง R11) ทีละคอลัมน์
+            for (let c = 1; c <= 7; c++) {
+                const valR2 = daySeq[c - 1];
+                const valR4 = monthSeq[c - 1];
+                const valR6 = yearSeq[c - 1];
+
+                // R7: แสดงชื่อดาวของแถวปีเกิด
+                document.getElementById(`val-R7-C${c}`).innerText = basicStarNames[valR6];
+
+                // R8: คำนวณผลรวม (วัน + เดือน + ปี)
+                const sumR8 = valR2 + valR4 + valR6;
+                document.getElementById(`val-R8-C${c}`).innerText = sumR8;
+
+                // R9: แสดงชื่อกำลังดาว
+                const powerData = starPowerMap[sumR8];
+                document.getElementById(`val-R9-C${c}`).innerText = powerData.name;
+
+                // R10 & R11: คำนวณและแสดงความสัมพันธ์คู่ดาว
+                const rels = getRelationships(valR6, powerData.star);
+                const cellR10 = document.getElementById(`val-R10-C${c}`);
+                const cellR11 = document.getElementById(`val-R11-C${c}`);
+
+                if (rels.length === 0) {
+                    cellR10.innerText = "—";
+                    cellR11.innerText = "—";
+                } else if (rels.length === 1) {
+                    cellR10.innerText = rels[0];
+                    cellR11.innerText = "—";
+                } else if (rels.length === 2) {
+                    cellR10.innerText = rels[0];
+                    cellR11.innerText = rels[1];
+                }
+            }
+            
+            // 8. เรียกใช้ระบบทักษาตรงนี้ครับ
+            calculateTaksa(dayNumber, fullAge, runningAge);
+            
+            console.log(`คำนวณเสร็จสิ้น: ฐานวัน=${dayNumber}, ฐานเดือน=${monthNumber}, ฐานปี=${yearNumber} (${zodiacNames[zodiacIndex]})`);
+        }
 
         // ----------------------------------------------------
         // 5. ฟังก์ชันส่งออกเป็นรูปภาพ (อิงโครงสร้างที่เตรียมไว้)
