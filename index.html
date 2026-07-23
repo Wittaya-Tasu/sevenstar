@@ -336,6 +336,53 @@ function populateRow(rowPrefix, sequence) {
     }
 }
 
+        // ==========================================
+// ส่วนเพิ่มเติม: ระบบทักษาเดิมและทักษาจร (KB-003)
+// ==========================================
+const taksaNames = ["บริวาร", "อายุ", "เดช", "ศรี", "มูละ", "อุตสาหะ", "มนตรี", "กาลี"];
+
+// เส้นทางการวางชื่อทักษาเดิม
+const taksaOriginalPath = [1, 2, 3, 4, 7, 5, 8, 6];
+
+// เส้นทางการนับอายุสำหรับทักษาจร (มีเลข 5 สองครั้ง)
+const taksaTransitPath = [1, 5, 2, 3, 4, 7, 5, 8, 6];
+
+function calculateTaksa(dayNumber, fullAge, runningAge) {
+    // --- 1. คำนวณทักษาเดิม ---
+    const origStartIndex = taksaOriginalPath.indexOf(dayNumber);
+    for (let i = 0; i < 8; i++) {
+        const currentPosIndex = (origStartIndex + i) % 8;
+        const posNum = taksaOriginalPath[currentPosIndex];
+        const cell = document.getElementById(`taksa-orig-${posNum}`);
+        if (cell) {
+            cell.innerText = taksaNames[i];
+        }
+    }
+
+    // --- 2. คำนวณทักษาจร ---
+    const ageModeSelect = document.getElementById("ageMode");
+    const ageToUse = (ageModeSelect && ageModeSelect.value === "full") ? fullAge : runningAge;
+
+    let transitStartIndex = taksaTransitPath.indexOf(dayNumber);
+    if (dayNumber === 5) {
+        transitStartIndex = 6; 
+    }
+
+    const finalTransitIndex = (transitStartIndex + ageToUse - 1) % 9;
+    const newBariwanNum = taksaTransitPath[finalTransitIndex];
+
+    const transitNameStartIndex = taksaOriginalPath.indexOf(newBariwanNum);
+    for (let i = 0; i < 8; i++) {
+        const currentPosIndex = (transitNameStartIndex + i) % 8;
+        const posNum = taksaOriginalPath[currentPosIndex];
+        const cell = document.getElementById(`taksa-trans-${posNum}`);
+        if (cell) {
+            cell.innerText = taksaNames[i];
+            cell.style.color = taksaNames[i] === "กาลี" ? "red" : (taksaNames[i] === "ศรี" ? "green" : "#e67e22");
+        }
+    }
+}
+
 function calculateChart() {
     const birthDateStr = document.getElementById("birthDate").value;
     if (!birthDateStr) {
