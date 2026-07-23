@@ -418,33 +418,36 @@
             populateRow("R4", monthSeq);
             populateRow("R6", yearSeq);
 
+            // 7. คำนวณแถวที่เหลือ (R7 ถึง R11) ทีละคอลัมน์
             for (let c = 1; c <= 7; c++) {
                 const valR2 = daySeq[c - 1];
                 const valR4 = monthSeq[c - 1];
                 const valR6 = yearSeq[c - 1];
 
-                // ให้แสดงผลข้อความที่ไม่ใช่ตัวเลขด้วย style ธรรมดา (สืบทอดขนาด 12px จาก .chart-cell)
-                document.getElementById(`val-R7-C${c}`).innerHTML = `<span style="color: black; font-weight: normal;">${basicStarNames[valR6]}</span>`;
+                // R7: แสดงชื่อดาวของแถวปีเกิด (ปรับขนาดฟอนต์ได้ที่ font-size ด้านล่าง)
+                document.getElementById(`val-R7-C${c}`).innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${basicStarNames[valR6]}</span>`;
 
                 const sumR8 = valR2 + valR4 + valR6;
                 document.getElementById(`val-R8-C${c}`).innerText = sumR8;
 
+                // R9: แสดงชื่อกำลังดาว (ปรับขนาดฟอนต์ได้ที่ font-size ด้านล่าง)
                 const powerData = starPowerMap[sumR8];
-                document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: black; font-weight: normal;">${powerData.name}</span>`;
+                document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${powerData.name}</span>`;
 
                 const rels = getRelationships(valR6, powerData.star);
                 const cellR10 = document.getElementById(`val-R10-C${c}`);
                 const cellR11 = document.getElementById(`val-R11-C${c}`);
 
+                // R10 & R11: แสดงความสัมพันธ์คู่ดาว และเว้นว่างหากไม่มีความสัมพันธ์
                 if (rels.length === 0) {
-                    cellR10.innerHTML = `<span style="color: black; font-weight: normal;">—</span>`;
-                    cellR11.innerHTML = `<span style="color: black; font-weight: normal;">—</span>`;
+                    cellR10.innerHTML = ``; // เว้นว่าง
+                    cellR11.innerHTML = ``; // เว้นว่าง
                 } else if (rels.length === 1) {
-                    cellR10.innerHTML = `<span style="color: black; font-weight: normal;">${rels[0]}</span>`;
-                    cellR11.innerHTML = `<span style="color: black; font-weight: normal;">—</span>`;
+                    cellR10.innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${rels[0]}</span>`;
+                    cellR11.innerHTML = ``; // เว้นว่าง
                 } else if (rels.length === 2) {
-                    cellR10.innerHTML = `<span style="color: black; font-weight: normal;">${rels[0]}</span>`;
-                    cellR11.innerHTML = `<span style="color: black; font-weight: normal;">${rels[1]}</span>`;
+                    cellR10.innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${rels[0]}</span>`;
+                    cellR11.innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${rels[1]}</span>`;
                 }
             }
             
