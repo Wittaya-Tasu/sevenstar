@@ -226,7 +226,76 @@
                 taksaContainer.appendChild(cell);
             });
         }
+// ==========================================
+// ส่วนเพิ่มเติม: ตรรกะอ้างอิงสำหรับ Main Chart แถว R7 ถึง R11
+// ==========================================
 
+// ชื่อดาวพื้นฐาน 1-7 สำหรับแสดงในแถว R7
+const basicStarNames = ["", "อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
+
+// ตารางกำลังดาวและการแปลงเป็นเลขดาว (R8 -> R9)
+const starPowerMap = {
+    3: { name: "อังคาร", star: 3 },
+    4: { name: "พุธ", star: 4 },
+    5: { name: "พฤหัส", star: 5 },
+    6: { name: "อาทิตย์", star: 1 },
+    7: { name: "เสาร์", star: 7 },
+    8: { name: "อังคาร", star: 3 },
+    9: { name: "พระเกตุ", star: null }, // ไม่แปลงดาว
+    10: { name: "เสาร์", star: 7 },
+    11: { name: "ราชาโชค", star: null }, // ไม่แปลงดาว
+    12: { name: "ราหู", star: 8 },
+    13: { name: "มหาอุตต์", star: null }, // ไม่แปลงดาว
+    14: { name: "จักรพรรดิ์", star: null }, // ไม่แปลงดาว
+    15: { name: "จันทร์", star: 2 },
+    16: { name: "โสฬส", star: null }, // ไม่แปลงดาว
+    17: { name: "พุธ", star: 4 },
+    18: { name: "มหาจักรพรรดิ์", star: null }, // ไม่แปลงดาว
+    19: { name: "พฤหัส", star: 5 },
+    20: { name: "เสาร์", star: 7 },
+    21: { name: "ศุกร์", star: 6 }
+};
+
+// ฟังก์ชันตรวจสอบความสัมพันธ์ของดาว
+function getRelationships(baseStar, mappedStar) {
+    if (!mappedStar) return []; // ถ้าเป็นผลรวมพิเศษ (null) ไม่ต้องคำนวณ
+    
+    let rels = [];
+    
+    // 1. กำลังตัวเอง (เลขเดียวกัน)
+    if (baseStar === mappedStar) {
+        rels.push("กำลังตัวเอง");
+        return rels; // หยุดตรวจถ้าเป็นกำลังตัวเอง
+    }
+
+    // สร้างคีย์สำหรับเทียบ เช่น "1-3" (เลขน้อยขึ้นก่อนเสมอ)
+    const pair = `${Math.min(baseStar, mappedStar)}-${Math.max(baseStar, mappedStar)}`;
+
+    // 2. ตรวจคู่มิตร
+    const friends = ["1-2", "3-4", "5-6", "7-8"];
+    if (friends.includes(pair)) {
+        rels.push("คู่มิตร");
+    }
+
+    // 3. ตรวจคู่ศัตรู
+    const enemies = ["1-3", "2-5", "4-8", "6-7"];
+    if (enemies.includes(pair)) {
+        rels.push("คู่ศัตรู");
+    }
+
+    // 4. ตรวจคู่ธาตุ
+    const elements = {
+        "1-3": "ธาตุไฟ",
+        "2-5": "ธาตุน้ำ",
+        "4-8": "ธาตุลม",
+        "6-7": "ธาตุดิน"
+    };
+    if (elements[pair]) {
+        rels.push(elements[pair]);
+    }
+
+    return rels;
+}
         // ----------------------------------------------------
 // 4. ฟังก์ชันหลักสำหรับคำนวณ (เชื่อม Logic KB-001)
 // ----------------------------------------------------
@@ -312,7 +381,39 @@ function calculateChart() {
     // TODO: สร้างตรรกะเดินทักษาเดิมและจร (บริวาร -> อายุ -> เดช...) KB-003
     // TODO: คำนวณผลรวม R8 และแปลงชื่อดาว R9 (KB-004)
     // TODO: ตรวจสอบความสัมพันธ์คู่ดาว R10, R11 (KB-005)
+// 7. คำนวณแถวที่เหลือ (R7 ถึง R11) ทีละคอลัมน์
+    for (let c = 1; c <= 7; c++) {
+        const valR2 = daySeq[c - 1];
+        const valR4 = monthSeq[c - 1];
+        const valR6 = yearSeq[c - 1];
 
+        // R7: แสดงชื่อดาวของแถวปีเกิด
+        document.getElementById(`val-R7-C${c}`).innerText = basicStarNames[valR6];
+
+        // R8: คำนวณผลรวม (วัน + เดือน + ปี)
+        const sumR8 = valR2 + valR4 + valR6;
+        document.getElementById(`val-R8-C${c}`).innerText = sumR8;
+
+        // R9: แสดงชื่อกำลังดาว
+        const powerData = starPowerMap[sumR8];
+        document.getElementById(`val-R9-C${c}`).innerText = powerData.name;
+
+        // R10 & R11: คำนวณและแสดงความสัมพันธ์คู่ดาว
+        const rels = getRelationships(valR6, powerData.star);
+        const cellR10 = document.getElementById(`val-R10-C${c}`);
+        const cellR11 = document.getElementById(`val-R11-C${c}`);
+
+        if (rels.length === 0) {
+            cellR10.innerText = "—";
+            cellR11.innerText = "—";
+        } else if (rels.length === 1) {
+            cellR10.innerText = rels[0];
+            cellR11.innerText = "—";
+        } else if (rels.length === 2) {
+            cellR10.innerText = rels[0];
+            cellR11.innerText = rels[1];
+        }
+    }
     console.log(`คำนวณเสร็จสิ้น: ฐานวัน=${dayNumber}, ฐานเดือน=${monthNumber}, ฐานปี=${yearNumber} (${zodiacNames[zodiacIndex]})`);
 }
 
