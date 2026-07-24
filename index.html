@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบเลข 7 ตัว 4 ฐาน</title>
+    <title>เลข 7ตัว 4ฐาน</title>
     <!-- โหลดไลบรารี html2canvas สำหรับแปลง HTML เป็นรูปภาพ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
@@ -33,9 +33,15 @@
         }
         .form-group {
             display: flex;
-            gap: 15px;
+            gap: 12px;
             align-items: center;
             flex-wrap: wrap;
+        }
+        input, select {
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
         }
         button {
             padding: 8px 16px;
@@ -75,17 +81,30 @@
             width: fit-content;
         }
 
-        /* โครงสร้าง Main Chart 7 คอลัมน์ 11 แถว */
+        /* โครงสร้าง Main Chart (คอลัมน์ป้ายกำกับ + 7 คอลัมน์ดวง) */
         .main-chart {
             display: grid;
-            grid-template-columns: repeat(7, 80px);
+            grid-template-columns: var(--grid-cols, 35px repeat(7, 80px));
             gap: 2px;
             background-color: var(--border-color);
             border: 2px solid var(--border-color);
         }
+
+        /* ป้ายกำกับชื่อแถว R1 - R11 ด้านหน้า */
+        .row-label-cell {
+            background-color: #f8f9fa;
+            color: #95a5a6;
+            font-size: 11px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
         .chart-cell {
             background-color: white;
-            height: 50px;
+            height: 50px; /* ความสูงมาตรฐาน */
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -94,6 +113,12 @@
             position: relative;
             cursor: pointer;
         }
+        
+        /* ปรับความสูงพิเศษสำหรับแถว R7, R9, R10, R11 ให้ลดลงครึ่งหนึ่งโดยประมาณ */
+        .chart-cell.compact-row, .row-label-cell.compact-row {
+            height: 32px;
+        }
+
         .chart-cell:hover {
             background-color: #f1f8ff;
         }
@@ -110,8 +135,8 @@
         /* โครงสร้าง Taksa Panel (3x3) */
         .taksa-panel {
             display: grid;
-            grid-template-columns: repeat(3, 80px);
-            grid-template-rows: repeat(3, 80px);
+            grid-template-columns: repeat(3, 85px);
+            grid-template-rows: repeat(3, 85px);
             gap: 2px;
             background-color: var(--border-color);
             border: 2px solid var(--border-color);
@@ -127,8 +152,8 @@
         .taksa-cell.empty {
             background-color: var(--bg-color);
         }
-        .taksa-top { font-size: 12px; color: black; }
-        .taksa-bottom { font-size: 12px; color: blue; }
+        .taksa-top { font-size: 11px; color: black; }
+        .taksa-bottom { font-size: 11px; color: blue; }
         .taksa-mid { font-size: 26px; font-weight: bold; }
     </style>
 </head>
@@ -143,13 +168,34 @@
         </div>
     </div>
 
-    <!-- Header Panel -->
+    <!-- Header Panel (ระบบเลือกวัน/เดือน/ปี พ.ศ.) -->
     <div class="header-panel">
         <div class="form-group">
             <label>วันเกิด:</label>
-            <input type="date" id="birthDate">
+            <select id="birthDaySelect"></select>
+            
+            <label>เดือน:</label>
+            <select id="birthMonthSelect">
+                <option value="1">มกราคม</option>
+                <option value="2">กุมภาพันธ์</option>
+                <option value="3">มีนาคม</option>
+                <option value="4">เมษายน</option>
+                <option value="5">พฤษภาคม</option>
+                <option value="6">มิถุนายน</option>
+                <option value="7">กรกฎาคม</option>
+                <option value="8">สิงหาคม</option>
+                <option value="9">กันยายน</option>
+                <option value="10">ตุลาคม</option>
+                <option value="11">พฤศจิกายน</option>
+                <option value="12">ธันวาคม</option>
+            </select>
+
+            <label>ปี พ.ศ.:</label>
+            <select id="birthYearBE"></select>
+
             <label>เวลาเกิด:</label>
             <input type="time" id="birthTime">
+
             <button onclick="calculateChart()">คำนวณผังดวง</button>
         </div>
         <div class="form-group" style="margin-top: 10px;">
@@ -178,11 +224,14 @@
     </div>
 
     <script>
-        // ----------------------------------------------------
-        // 1. ตั้งค่าการเชื่อมต่อ Google Sheets API & ตัวแปรหลัก
-        // ----------------------------------------------------
+        // ====================================================
+        // สวิตช์เปิด/ปิด การแสดงป้ายชื่อแถว R1-R11 ด้านหน้า
+        // (ตั้งเป็น false เมื่อต้องการซ่อนในอนาคต)
+        // ====================================================
+        const SHOW_ROW_LABELS = true;
+
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzS9qInKDgePHtgrHMjuAVkkcjeiCL9GWLH_82Ufu00suIVBiojuAC-gh2juDt9QzM/exec";
-        let dbData = null; // เก็บข้อมูลที่ดึงมาจาก Google Sheets
+        let dbData = null; 
 
         const houseNamesR1 = ["อัตตะ", "หินะ", "ธนัง", "ปิตา", "มาตา", "โภคา", "มัชฌิมา"];
         const houseNamesR3 = ["ตนุ", "กดุมภะ", "สหัชชะ", "พันธุ", "ปุตตะ", "อริ", "ปัตนิ"];
@@ -195,6 +244,26 @@
         ];
 
         // ----------------------------------------------------
+        // 1. ฟังก์ชันสร้าง Dropdown วัน/เดือน/ปี พ.ศ.
+        // ----------------------------------------------------
+        function initDateOptions() {
+            const daySelect = document.getElementById("birthDaySelect");
+            daySelect.innerHTML = "";
+            for (let i = 1; i <= 31; i++) {
+                daySelect.innerHTML += `<option value="${i}">${i}</option>`;
+            }
+
+            const yearSelect = document.getElementById("birthYearBE");
+            yearSelect.innerHTML = "";
+            const currentYearBE = new Date().getFullYear() + 543;
+            // สร้างรายการปี พ.ศ. ย้อนหลัง 100 ปี
+            for (let y = currentYearBE; y >= currentYearBE - 100; y--) {
+                yearSelect.innerHTML += `<option value="${y}">${y}</option>`;
+            }
+            yearSelect.value = 2530; // ตั้งค่าเริ่มต้นตัวอย่าง
+        }
+
+        // ----------------------------------------------------
         // 2. ฟังก์ชันดึงข้อมูลจาก Google Sheets
         // ----------------------------------------------------
         async function loadDatabase() {
@@ -202,7 +271,7 @@
             try {
                 const response = await fetch(GAS_API_URL);
                 dbData = await response.json();
-                console.log("โหลดข้อมูลจาก Google Sheets สำเร็จ:", dbData);
+                console.log("โหลดข้อมูลสำเร็จ:", dbData);
                 statusElem.innerText = "🟢 เชื่อมต่อฐานข้อมูล Sheets แล้ว";
                 statusElem.classList.add("ready");
             } catch (error) {
@@ -218,13 +287,36 @@
             const chartContainer = document.getElementById("mainChart");
             chartContainer.innerHTML = ''; 
 
+            // ปรับจำนวนคอลัมน์ตามสวิตช์เปิด/ปิด ป้ายชื่อแถว
+            if (SHOW_ROW_LABELS) {
+                chartContainer.style.setProperty('--grid-cols', '35px repeat(7, 80px)');
+            } else {
+                chartContainer.style.setProperty('--grid-cols', 'repeat(7, 80px)');
+            }
+
             for (let r = 1; r <= 11; r++) {
+                // หากเปิดใช้งาน ให้สร้างป้ายแถว R1 - R11 ด้านหน้าสุด
+                if (SHOW_ROW_LABELS) {
+                    let labelCell = document.createElement('div');
+                    labelCell.className = 'row-label-cell';
+                    if ([7, 9, 10, 11].includes(r)) {
+                        labelCell.classList.add('compact-row');
+                    }
+                    labelCell.innerText = `R${r}`;
+                    chartContainer.appendChild(labelCell);
+                }
+
                 for (let c = 1; c <= 7; c++) {
                     let cell = document.createElement('div');
                     cell.className = 'chart-cell';
                     cell.dataset.row = `R${r}`;
                     cell.dataset.col = c;
                     
+                    // ปรับความสูงแถว R7, R9, R10, R11 ให้เตี้ยลงครึ่งหนึ่ง
+                    if ([7, 9, 10, 11].includes(r)) {
+                        cell.classList.add('compact-row');
+                    }
+
                     let titleText = '';
                     if(r === 1) titleText = houseNamesR1[c-1];
                     if(r === 3) titleText = houseNamesR3[c-1];
@@ -313,6 +405,18 @@
             return rels;
         }
 
+        // ฟังก์ชันกำหนดสีความสัมพันธ์ในแถว R10/R11
+        function formatRelationText(text) {
+            if (!text || text === "—") return "";
+            let color = "black";
+            
+            if (text === "คู่มิตร") color = "#27ae60"; // สีเขียว
+            else if (text === "คู่ศัตรู") color = "#e74c3c"; // สีแดง
+            else if (text.includes("ธาตุ") || text === "คู่สมพล") color = "#2980b9"; // สีน้ำเงิน
+
+            return `<span style="color: ${color}; font-weight: normal; font-size: 12px;">${text}</span>`;
+        }
+
         // ----------------------------------------------------
         // 5. ตรรกะการคำนวณหลัก
         // ----------------------------------------------------
@@ -344,26 +448,31 @@
         const taksaOriginalPath = [1, 2, 3, 4, 7, 5, 8, 6];
         const taksaTransitPath = [1, 5, 2, 3, 4, 7, 5, 8, 6];
 
-        function formatTaksaName(name) {
+        // ฟังก์ชันจัดรูปแบบชื่อทักษา (เพิ่ม 'จร' และใส่สี)
+        function formatTaksaName(name, isTransit = false) {
+            let displayName = isTransit ? `${name}จร` : name;
+            
             if (name === "กาลี") {
-                return `<span style="color: red; font-weight: bold;">${name}</span>`;
+                return `<span style="color: red; font-weight: bold;">${displayName}</span>`;
             } else if (name === "ศรี") {
-                return `<span style="color: green; font-weight: bold;">${name}</span>`;
+                return `<span style="color: green; font-weight: bold;">${displayName}</span>`;
             }
-            return name;
+            return displayName;
         }
 
         function calculateTaksa(dayNumber, fullAge, runningAge) {
+            // --- 1. ทักษาเดิม (ไม่เติมคำว่า จร) ---
             const origStartIndex = taksaOriginalPath.indexOf(dayNumber);
             for (let i = 0; i < 8; i++) {
                 const currentPosIndex = (origStartIndex + i) % 8;
                 const posNum = taksaOriginalPath[currentPosIndex];
                 const cell = document.getElementById(`taksa-orig-${posNum}`);
                 if (cell) {
-                    cell.innerHTML = formatTaksaName(taksaNames[i]);
+                    cell.innerHTML = formatTaksaName(taksaNames[i], false);
                 }
             }
 
+            // --- 2. ทักษาจร (เติมคำว่า จร ต่อท้าย) ---
             const ageModeSelect = document.getElementById("ageMode");
             const ageToUse = (ageModeSelect && ageModeSelect.value === "full") ? fullAge : runningAge;
 
@@ -381,7 +490,7 @@
                 const posNum = taksaOriginalPath[currentPosIndex];
                 const cell = document.getElementById(`taksa-trans-${posNum}`);
                 if (cell) {
-                    cell.innerHTML = formatTaksaName(taksaNames[i]);
+                    cell.innerHTML = formatTaksaName(taksaNames[i], true); // true = เติมคำว่า 'จร'
                 }
             }
         }
@@ -391,8 +500,6 @@
         }
 
         function resetData() {
-            document.getElementById("birthDate").value = '';
-            document.getElementById("birthTime").value = '';
             document.getElementById("fullAge").innerText = '-';
             document.getElementById("runningAge").innerText = '-';
             renderMainChart();
@@ -400,16 +507,16 @@
         }
 
         function calculateChart() {
-            const birthDateStr = document.getElementById("birthDate").value;
-            if (!birthDateStr) {
-                alert("กรุณาเลือกวันเกิด");
-                return;
-            }
+            const dayVal = parseInt(document.getElementById("birthDaySelect").value);
+            const monthVal = parseInt(document.getElementById("birthMonthSelect").value); // 1 - 12
+            const yearBE = parseInt(document.getElementById("birthYearBE").value);
+            
+            // แปลงปี พ.ศ. เป็น ค.ศ. สำหรับใช้คำนวณหลังบ้าน
+            const bYear = yearBE - 543;
+            const bMonth = monthVal - 1; // 0 - 11 สำหรับ JS Date
+            const bDay = dayVal;
 
-            const bDate = new Date(birthDateStr);
-            const bYear = bDate.getFullYear();
-            const bMonth = bDate.getMonth();
-            const bDay = bDate.getDate();
+            const bDate = new Date(bYear, bMonth, bDay);
 
             const dayNumber = bDate.getDay() + 1;
             const monthNumber = monthBaseNumbers[bMonth];
@@ -445,11 +552,13 @@
                 const valR4 = monthSeq[c - 1];
                 const valR6 = yearSeq[c - 1];
 
+                // R7: แสดงชื่อดาว (ข้อความไม่หนา)
                 document.getElementById(`val-R7-C${c}`).innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${basicStarNames[valR6]}</span>`;
 
                 const sumR8 = valR2 + valR4 + valR6;
                 document.getElementById(`val-R8-C${c}`).innerText = sumR8;
 
+                // R9: แสดงชื่อกำลังดาว (ข้อความไม่หนา)
                 const powerData = starPowerMap[sumR8];
                 document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${powerData.name}</span>`;
 
@@ -461,11 +570,11 @@
                     cellR10.innerHTML = ``;
                     cellR11.innerHTML = ``;
                 } else if (rels.length === 1) {
-                    cellR10.innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${rels[0]}</span>`;
+                    cellR10.innerHTML = formatRelationText(rels[0]);
                     cellR11.innerHTML = ``;
                 } else if (rels.length === 2) {
-                    cellR10.innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${rels[0]}</span>`;
-                    cellR11.innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${rels[1]}</span>`;
+                    cellR10.innerHTML = formatRelationText(rels[0]);
+                    cellR11.innerHTML = formatRelationText(rels[1]);
                 }
             }
             
@@ -493,9 +602,10 @@
         }
 
         window.onload = () => {
+            initDateOptions();
             renderMainChart();
             renderTaksaPanel();
-            loadDatabase(); // สั่งดึงข้อมูลจาก Google Sheets
+            loadDatabase();
         };
     </script>
 </body>
