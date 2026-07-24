@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>.ระบบเลข 7 ตัว 4 ฐาน</title>
+    <title>ระบบเลข 7 ตัว 4 ฐาน</title>
     <!-- โหลดไลบรารี html2canvas สำหรับแปลง HTML เป็นรูปภาพ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
@@ -118,7 +118,7 @@
             box-sizing: border-box;
             border-right: 1px solid var(--border-color);
             border-bottom: 1px solid var(--border-color);
-            transition: all 0.15s ease;
+            transition: all 0.1s ease;
         }
         
         /* ความสูงเตี้ยลงสำหรับแถว R1, R3, R5, R7, R9, R10, R11 */
@@ -139,20 +139,27 @@
         }
 
         /* ----------------------------------------------------
-           สไตล์ระบบคลิกเลือก (Interactive Highlight)
+           สไตล์ระบบคลิกเลือก (Interactive Highlight Engine)
+           ใช้ Inset Box Shadow เพื่อวาดกรอบด้านในให้รวมเป็นกล่องเดียว
         ---------------------------------------------------- */
-        /* จุดที่ถูกคลิกเลือกตรงๆ ( Primary Target ) */
-        .chart-cell.selected-primary {
-            outline: 3px solid #2980b9 !important;
-            outline-offset: -3px;
-            z-index: 10;
+        
+        /* 1. จุดที่ถูกคลิกตรงๆ (เส้นหนา 3px สีเข้ม) */
+        .chart-cell.selected-primary-top {
+            box-shadow: inset 0 3px 0 #2980b9, inset 3px 0 0 #2980b9, inset -3px 0 0 #2980b9 !important;
             background-color: #ebf5fb !important;
         }
-        /* จุดที่มีตัวเลขตรงกัน ( Related Target ) */
-        .chart-cell.selected-related {
-            outline: 2px solid #3498db !important;
-            outline-offset: -2px;
-            z-index: 5;
+        .chart-cell.selected-primary-bottom {
+            box-shadow: inset 0 -3px 0 #2980b9, inset 3px 0 0 #2980b9, inset -3px 0 0 #2980b9 !important;
+            background-color: #ebf5fb !important;
+        }
+
+        /* 2. จุดที่สัมพันธ์กัน (เส้นบาง 1px สีอ่อนกว่า) */
+        .chart-cell.selected-related-top {
+            box-shadow: inset 0 1px 0 #3498db, inset 1px 0 0 #3498db, inset -1px 0 0 #3498db !important;
+            background-color: #f4f6f7 !important;
+        }
+        .chart-cell.selected-related-bottom {
+            box-shadow: inset 0 -1px 0 #3498db, inset 1px 0 0 #3498db, inset -1px 0 0 #3498db !important;
             background-color: #f4f6f7 !important;
         }
 
@@ -312,7 +319,7 @@
 
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzS9qInKDgePHtgrHMjuAVkkcjeiCL9GWLH_82Ufu00suIVBiojuAC-gh2juDt9QzM/exec";
         let dbData = null; 
-        let selectedNumberState = null; // บันทึกตัวเลขที่กำลังถูกคลิกเลือกอยู่
+        let selectedNumberState = null; 
 
         const houseNamesR1 = ["อัตตะ", "หินะ", "ธนัง", "ปิตา", "มาตา", "โภคา", "มัชฌิมา"];
         const houseNamesR3 = ["ตนุ", "กดุมภะ", "สหัชชะ", "พันธุ", "ปุตตะ", "อริ", "ปัตนิ"];
@@ -432,7 +439,6 @@
                         cell.innerHTML = `<span class="cell-value" id="val-R${r}-C${c}">-</span>`;
                     }
 
-                    // ผูก Event การคลิกเลือกตัวเลข
                     cell.onclick = () => onCellClick(r, c);
                     chartContainer.appendChild(cell);
                 }
@@ -599,14 +605,13 @@
         }
 
         // ----------------------------------------------------
-        // 5. ระบบโต้ตอบการคลิกเลือกตัวเลข (Interactive Highlight Engine)
+        // ระบบโต้ตอบการคลิกเลือกตัวเลข (Interactive Highlight Engine)
         // ----------------------------------------------------
         function clearHighlights() {
             document.querySelectorAll('.chart-cell').forEach(cell => {
-                cell.classList.remove('selected-primary', 'selected-related');
+                cell.classList.remove('selected-primary-top', 'selected-primary-bottom', 'selected-related-top', 'selected-related-bottom');
                 cell.style.backgroundColor = ''; 
             });
-            // คืนค่าไฮไลท์สีเทาเดิมของ R7/R9 หลังล้างการเลือก
             reapplyStarHighlights();
         }
 
@@ -614,18 +619,19 @@
             for (let c = 1; c <= 7; c++) {
                 const cellR7 = document.getElementById(`cell-R7-C${c}`);
                 const cellR9 = document.getElementById(`cell-R9-C${c}`);
-                const textR7 = cellR7 ? cellR7.innerText.trim() : '';
-                const textR9 = cellR9 ? cellR9.innerText.trim() : '';
-
-                if (textR7 && textR9 && textR7 === textR9) {
+                
+                // ตรวจสอบจาก data-attribute ที่บันทึกไว้ตอนคำนวณ
+                if (cellR7 && cellR9 && cellR7.dataset.starname && cellR7.dataset.starname === cellR9.dataset.starname) {
                     cellR7.classList.add("star-highlight");
                     cellR9.classList.add("star-highlight");
+                } else {
+                    if (cellR7) cellR7.classList.remove("star-highlight");
+                    if (cellR9) cellR9.classList.remove("star-highlight");
                 }
             }
         }
 
         function onCellClick(row, col) {
-            // อนุญาตให้คลิกได้เฉพาะแถวตัวเลข R2, R4, R6
             if (![2, 4, 6].includes(row)) return;
 
             const targetValElem = document.getElementById(`val-R${row}-C${col}`);
@@ -634,7 +640,6 @@
             const targetNumber = targetValElem.innerText.trim();
             if (targetNumber === '-' || !targetNumber) return;
 
-            // หากคลิกซ้ำตำแหน่งเดิม ให้ล้างค่ายกเลิกการไฮไลท์
             if (selectedNumberState === `${row}-${col}`) {
                 selectedNumberState = null;
                 clearHighlights();
@@ -644,48 +649,49 @@
             selectedNumberState = `${row}-${col}`;
             clearHighlights();
 
-            // 1. ไฮไลท์จุดที่เลือกตรงๆ ( Primary ) รวมทั้งบล็อกคู่ภพ
+            // 1. ไฮไลท์จุดที่เลือกตรงๆ ( Primary ) - เส้นหนา
             const primaryCell = document.getElementById(`cell-R${row}-C${col}`);
             const primaryHouseCell = document.getElementById(`cell-R${row-1}-C${col}`);
-            if (primaryCell) primaryCell.classList.add('selected-primary');
-            if (primaryHouseCell) primaryHouseCell.classList.add('selected-primary');
+            if (primaryCell) primaryCell.classList.add('selected-primary-bottom');
+            if (primaryHouseCell) primaryHouseCell.classList.add('selected-primary-top');
 
-            // 2. ค้นหาช่องอื่นๆ ที่มีตัวเลขเดียวกัน
+            // 2. ค้นหาช่องอื่นๆ ที่มีตัวเลขเดียวกัน - เส้นบาง
             [2, 4, 6].forEach(r => {
                 for (let c = 1; c <= 7; c++) {
-                    if (r === row && c === col) continue; // ข้ามจุด Primary
+                    if (r === row && c === col) continue; 
                     const valElem = document.getElementById(`val-R${r}-C${c}`);
                     if (valElem && valElem.innerText.trim() === targetNumber) {
                         const relCell = document.getElementById(`cell-R${r}-C${c}`);
                         const relHouseCell = document.getElementById(`cell-R${r-1}-C${c}`);
-                        if (relCell) relCell.classList.add('selected-related');
-                        if (relHouseCell) relHouseCell.classList.add('selected-related');
-
-                        // 3. ไฮไลท์สีผลรวมใน R8 ของคอลัมน์ที่มีตัวเลขซ้ำ
-                        highlightSumCell(c);
+                        if (relCell) relCell.classList.add('selected-related-bottom');
+                        if (relHouseCell) relHouseCell.classList.add('selected-related-top');
                     }
                 }
             });
 
-            // ไฮไลท์ผลรวม R8 ของคอลัมน์ Primary ด้วย
-            highlightSumCell(col);
+            // 3. ไฮไลท์สีผลรวมใน R8 "เฉพาะคอลัมน์ที่ตัวเลข R6 ตรงกับที่คลิก"
+            for (let c = 1; c <= 7; c++) {
+                const valR6 = document.getElementById(`val-R6-C${c}`);
+                if (valR6 && valR6.innerText.trim() === targetNumber) {
+                    highlightSumCell(c);
+                }
+            }
         }
 
         function highlightSumCell(col) {
             const cellR8 = document.getElementById(`cell-R8-C${col}`);
-            const cellR10 = document.getElementById(`val-R10-C${col}`);
+            const valR10Elem = document.getElementById(`val-R10-C${col}`);
             if (!cellR8) return;
 
-            // ตรวจสอบสีตามประเภทความสัมพันธ์ใน R10[cite: 1]
-            const relText = cellR10 ? cellR10.innerText.trim() : '';
+            const relText = valR10Elem ? valR10Elem.innerText.trim() : '';
             if (relText === 'คู่มิตร') {
-                cellR8.style.backgroundColor = '#e8f8f5'; // เขียวอ่อน
+                cellR8.style.backgroundColor = '#e8f8f5'; 
             } else if (relText === 'คู่ศัตรู') {
-                cellR8.style.backgroundColor = '#fadbd8'; // แดงอ่อน
+                cellR8.style.backgroundColor = '#fadbd8'; 
             } else if (relText.includes('ธาตุ') || relText === 'คู่สมพล') {
-                cellR8.style.backgroundColor = '#ebf5fb'; // ฟ้าอ่อน
+                cellR8.style.backgroundColor = '#ebf5fb'; 
             } else {
-                cellR8.style.backgroundColor = '#f2f4f4'; // เทาอ่อน
+                cellR8.style.backgroundColor = '#f2f4f4'; 
             }
         }
 
@@ -744,6 +750,12 @@
                 const powerData = starPowerMap[sumR8];
                 const powerR9Name = powerData.name;
                 document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: #7f8c8d; font-weight: normal; font-size: 12px;">${powerR9Name}</span>`;
+
+                // บันทึกชื่อดาวเพื่อใช้กับฟังก์ชันไฮไลท์ในอนาคต
+                const cellR7 = document.getElementById(`cell-R7-C${c}`);
+                const cellR9 = document.getElementById(`cell-R9-C${c}`);
+                if (cellR7) cellR7.dataset.starname = starR7Name;
+                if (cellR9) cellR9.dataset.starname = powerR9Name;
 
                 const rels = getRelationships(valR6, powerData.star);
                 const cellR10 = document.getElementById(`val-R10-C${c}`);
