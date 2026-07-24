@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เลข 7 ตัว 4 ฐาน</title>
+    <title>ระบบเลข 7 ตัว 4 ฐาน</title>
     <!-- โหลดไลบรารี html2canvas สำหรับแปลง HTML เป็นรูปภาพ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
@@ -29,7 +29,7 @@
             padding: 15px;
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            max-width: 850px;
+            max-width: 900px;
         }
         .form-group {
             display: flex;
@@ -90,7 +90,6 @@
             border: 2px solid var(--border-color);
         }
 
-        /* ป้ายกำกับชื่อแถว R1 - R11 ด้านหน้า */
         .row-label-cell {
             background-color: #f8f9fa;
             color: #95a5a6;
@@ -126,7 +125,7 @@
             height: 32px;
         }
 
-        /* เส้นกรอบคู่ภพ (R1+R2, R3+R4, R5+R6) */
+        /* เส้นกรอบคู่ภพ */
         .chart-cell.house-row {
             border-bottom: none !important;
             justify-content: center;
@@ -141,8 +140,6 @@
         /* ----------------------------------------------------
            สไตล์ระบบคลิกเลือก (Interactive Highlight Engine)
         ---------------------------------------------------- */
-        
-        /* 1. จุดที่ถูกคลิกตรงๆ (Primary - สีน้ำเงินหนา 3px) */
         .chart-cell.selected-primary-top {
             box-shadow: inset 0 3px 0 #2980b9, inset 3px 0 0 #2980b9, inset -3px 0 0 #2980b9 !important;
             background-color: #ebf5fb !important;
@@ -152,7 +149,6 @@
             background-color: #ebf5fb !important;
         }
 
-        /* 2. จุดที่สัมพันธ์กัน (Related - สีฟ้าบาง 1px) */
         .chart-cell.selected-related-top {
             box-shadow: inset 0 1px 0 #3498db, inset 1px 0 0 #3498db, inset -1px 0 0 #3498db !important;
             background-color: #f4f6f7 !important;
@@ -162,7 +158,6 @@
             background-color: #f4f6f7 !important;
         }
 
-        /* 3. การคลิกเชื่อมโยงผ่าน R9 และ R7 */
         .chart-cell.r9-active {
             box-shadow: inset 0 0 0 3px #8e44ad !important;
             background-color: #f5eef8 !important;
@@ -172,25 +167,28 @@
             background-color: #f4ecf7 !important;
         }
 
+        /* คลาสลบขอบแบบอัตโนมัติ (ใช้เชื่อม R8-R9 เมื่อคลิกทักษา 8) */
+        .dynamic-border-bottom-none { border-bottom: none !important; }
+        .dynamic-border-top-none { border-top: none !important; }
+
         /* สไตล์ชื่อภพ: ตัวหนา สีดำ */
         .cell-title {
             font-size: 12px;
             color: #000000;
             font-weight: bold;
+            display: flex;
+            align-items: center;
         }
         
-        /* สไตล์ตัวเลขบนกระดาน */
         .cell-value {
             font-size: 22px;
             font-weight: bold;
             color: var(--primary-color);
         }
 
-        /* ไฮไลท์สีเทาเข้มขึ้นเล็กน้อย เมื่อชื่อดาวซ้ำกันใน R7 และ R9 */
         .chart-cell.star-highlight {
             background-color: #d1d8e0 !important;
         }
-
         .chart-cell:hover {
             background-color: #f1f8ff;
         }
@@ -211,10 +209,20 @@
             align-items: center;
             justify-content: space-between;
             padding: 5px;
+            cursor: pointer;
+            transition: all 0.1s ease;
         }
         .taksa-cell.empty {
             background-color: var(--bg-color);
+            cursor: default;
         }
+        /* ไฮไลท์เมื่อคลิกเลือกตารางทักษา */
+        .taksa-cell.active-taksa {
+            outline: 3px solid #e67e22 !important;
+            outline-offset: -3px;
+            background-color: #fdf2e9 !important;
+        }
+        
         .taksa-top { font-size: 11px; color: black; }
         .taksa-bottom { font-size: 11px; color: blue; }
         .taksa-mid { font-size: 26px; font-weight: bold; }
@@ -239,18 +247,12 @@
             
             <label>เดือน:</label>
             <select id="birthMonthSelect" onchange="autoUpdateBirthDetails()">
-                <option value="1">มกราคม</option>
-                <option value="2">กุมภาพันธ์</option>
-                <option value="3">มีนาคม</option>
-                <option value="4">เมษายน</option>
-                <option value="5">พฤษภาคม</option>
-                <option value="6">มิถุนายน</option>
-                <option value="7">กรกฎาคม</option>
-                <option value="8">สิงหาคม</option>
-                <option value="9">กันยายน</option>
-                <option value="10">ตุลาคม</option>
-                <option value="11">พฤศจิกายน</option>
-                <option value="12">ธันวาคม</option>
+                <option value="1">มกราคม</option><option value="2">กุมภาพันธ์</option>
+                <option value="3">มีนาคม</option><option value="4">เมษายน</option>
+                <option value="5">พฤษภาคม</option><option value="6">มิถุนายน</option>
+                <option value="7">กรกฎาคม</option><option value="8">สิงหาคม</option>
+                <option value="9">กันยายน</option><option value="10">ตุลาคม</option>
+                <option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
             </select>
 
             <label>ปี พ.ศ.:</label>
@@ -263,29 +265,20 @@
         <div class="form-group" style="margin-top: 5px; background: #f8f9fa; padding: 8px; border-radius: 4px; width: 100%;">
             <label>วัน (ทางโหราศาสตร์):</label>
             <select id="astroWeekdaySelect">
-                <option value="1">วันอาทิตย์</option>
-                <option value="2">วันจันทร์</option>
-                <option value="3">วันอังคาร</option>
-                <option value="4">วันพุธ</option>
-                <option value="5">วันพฤหัสบดี</option>
-                <option value="6">วันศุกร์</option>
+                <option value="1">วันอาทิตย์</option><option value="2">วันจันทร์</option>
+                <option value="3">วันอังคาร</option><option value="4">วันพุธ</option>
+                <option value="5">วันพฤหัสบดี</option><option value="6">วันศุกร์</option>
                 <option value="7">วันเสาร์</option>
             </select>
 
             <label style="margin-left: 10px;">ปีนักษัตร:</label>
             <select id="astroZodiacSelect">
-                <option value="1">ปีชวด</option>
-                <option value="2">ปีฉลู</option>
-                <option value="3">ปีขาล</option>
-                <option value="4">ปีเถาะ</option>
-                <option value="5">ปีมะโรง</option>
-                <option value="6">ปีมะเส็ง</option>
-                <option value="7">ปีมะเมีย</option>
-                <option value="1">ปีมะแม</option>
-                <option value="2">ปีวอก</option>
-                <option value="3">ปีระกา</option>
-                <option value="4">ปีจอ</option>
-                <option value="5">ปีกุน</option>
+                <option value="1">ปีชวด</option><option value="2">ปีฉลู</option>
+                <option value="3">ปีขาล</option><option value="4">ปีเถาะ</option>
+                <option value="5">ปีมะโรง</option><option value="6">ปีมะเส็ง</option>
+                <option value="7">ปีมะเมีย</option><option value="1">ปีมะแม</option>
+                <option value="2">ปีวอก</option><option value="3">ปีระกา</option>
+                <option value="4">ปีจอ</option><option value="5">ปีกุน</option>
             </select>
 
             <button onclick="calculateChart()" style="margin-left: 15px; background-color: #27ae60;">คำนวณผังดวง</button>
@@ -301,11 +294,19 @@
                 <option value="full">อายุเต็ม</option>
             </select>
 
-            <label style="margin-left: 15px;">แสดงทักษา:</label>
+            <label style="margin-left: 15px;">ตารางทักษา:</label>
             <select id="taksaDisplayMode" onchange="calculateChart()">
                 <option value="both">ทั้งสองระบบ (เดิม+จร)</option>
                 <option value="origOnly">เฉพาะทักษาเดิม</option>
                 <option value="transOnly">เฉพาะทักษาจร</option>
+            </select>
+            
+            <!-- เพิ่มตัวเลือก เปิด-ปิด สัญลักษณ์ทักษาบนผังหลัก -->
+            <label style="margin-left: 15px; color:#2c3e50; font-weight:bold;">สัญลักษณ์ทักษาบนผัง:</label>
+            <select id="chartTaksaSymbolMode" onchange="calculateChart()">
+                <option value="none">ไม่แสดง (Default)</option>
+                <option value="orig">ทักษาเดิม</option>
+                <option value="trans">ทักษาจร</option>
             </select>
         </div>
     </div>
@@ -325,23 +326,34 @@
 
     <script>
         const SHOW_ROW_LABELS = true;
-
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzS9qInKDgePHtgrHMjuAVkkcjeiCL9GWLH_82Ufu00suIVBiojuAC-gh2juDt9QzM/exec";
         let dbData = null; 
         
-        // ตัวแปรเก็บสถานะการเลือก (รองรับ Multi-select)
-        let selectedPrimaryCells = new Set(); // เก็บ Key ของเซลล์ตัวเลขที่คลิก เช่น "R2-C3"
-        let selectedR9Cols = new Set(); // เก็บเลขคอลัมน์ที่คลิกใน R9 เช่น 1, 3, 7
+        let selectedPrimaryCells = new Set(); 
+        let selectedR9Cols = new Set(); 
+        let selectedTaksaNumber = null; // เก็บตัวเลข 1-8 ที่คลิกในตารางทักษา
+
+        // ตัวแปรเก็บค่าทักษาสำหรับวาดสัญลักษณ์ลงบนผังหลัก
+        let currentTaksaOrig = {};
+        let currentTaksaTrans = {};
 
         const houseNamesR1 = ["อัตตะ", "หินะ", "ธนัง", "ปิตา", "มาตา", "โภคา", "มัชฌิมา"];
         const houseNamesR3 = ["ตนุ", "กดุมภะ", "สหัชชะ", "พันธุ", "ปุตตะ", "อริ", "ปัตนิ"];
         const houseNamesR5 = ["มรณะ", "ศุภะ", "กัมมะ", "ลาภะ", "พยายะ", "ทาสา", "ทาสี"];
 
-        const taksaGridPositions = [
-            1, 2, 3,
-            6, null, 4,
-            8, 5, 7
-        ];
+        const taksaGridPositions = [1, 2, 3, 6, null, 4, 8, 5, 7];
+        
+        // สัญลักษณ์ทักษาตามที่กำหนด
+        const taksaSymbols = {
+            "บริวาร": "👤",
+            "อายุ": "✚",
+            "เดช": "✊",
+            "ศรี": "🟩",
+            "มูละ": "💰",
+            "อุตสาหะ": "🏃",
+            "มนตรี": "🤲",
+            "กาลี": "🔺"
+        };
 
         function initDateOptions() {
             const daySelect = document.getElementById("birthDaySelect");
@@ -357,7 +369,6 @@
                 yearSelect.innerHTML += `<option value="${y}">${y}</option>`;
             }
             yearSelect.value = 2527; 
-            
             autoUpdateBirthDetails();
         }
 
@@ -373,19 +384,16 @@
             const bDay = dayVal;
 
             const bDate = new Date(bYear, bMonth, bDay);
-
             const dayNumber = bDate.getDay() + 1;
             document.getElementById("astroWeekdaySelect").value = dayNumber;
 
             let adjustedYear = bYear;
-            if (bMonth < 3 || (bMonth === 3 && bDay < 13)) {
-                adjustedYear -= 1;
-            }
+            if (bMonth < 3 || (bMonth === 3 && bDay < 13)) adjustedYear -= 1;
+            
             const diffFromBase = adjustedYear - 1984; 
             const zodiacIndex = ((diffFromBase % 12) + 12) % 12;
             
-            const zodiacSelect = document.getElementById("astroZodiacSelect");
-            zodiacSelect.selectedIndex = zodiacIndex;
+            document.getElementById("astroZodiacSelect").selectedIndex = zodiacIndex;
         }
 
         async function loadDatabase() {
@@ -393,11 +401,9 @@
             try {
                 const response = await fetch(GAS_API_URL);
                 dbData = await response.json();
-                console.log("โหลดข้อมูลสำเร็จ:", dbData);
                 statusElem.innerText = "🟢 เชื่อมต่อฐานข้อมูล Sheets แล้ว";
                 statusElem.classList.add("ready");
             } catch (error) {
-                console.error("เกิดข้อผิดพลาดในการโหลดข้อมูล:", error);
                 statusElem.innerText = "🔴 ใช้ฐานข้อมูลสำรองในระบบ";
             }
         }
@@ -406,22 +412,15 @@
             const chartContainer = document.getElementById("mainChart");
             chartContainer.innerHTML = ''; 
 
-            if (SHOW_ROW_LABELS) {
-                chartContainer.style.setProperty('--grid-cols', '35px repeat(7, 80px)');
-            } else {
-                chartContainer.style.setProperty('--grid-cols', 'repeat(7, 80px)');
-            }
+            if (SHOW_ROW_LABELS) chartContainer.style.setProperty('--grid-cols', '35px repeat(7, 80px)');
+            else chartContainer.style.setProperty('--grid-cols', 'repeat(7, 80px)');
 
             for (let r = 1; r <= 11; r++) {
                 if (SHOW_ROW_LABELS) {
                     let labelCell = document.createElement('div');
                     labelCell.className = 'row-label-cell';
-                    if ([1, 3, 5, 7, 9, 10, 11].includes(r)) {
-                        labelCell.classList.add('compact-row');
-                    }
-                    if ([1, 3, 5].includes(r)) {
-                        labelCell.classList.add('house-label');
-                    }
+                    if ([1, 3, 5, 7, 9, 10, 11].includes(r)) labelCell.classList.add('compact-row');
+                    if ([1, 3, 5].includes(r)) labelCell.classList.add('house-label');
                     labelCell.innerText = `R${r}`;
                     chartContainer.appendChild(labelCell);
                 }
@@ -433,10 +432,7 @@
                     cell.dataset.col = c;
                     cell.id = `cell-R${r}-C${c}`;
                     
-                    if ([1, 3, 5, 7, 9, 10, 11].includes(r)) {
-                        cell.classList.add('compact-row');
-                    }
-
+                    if ([1, 3, 5, 7, 9, 10, 11].includes(r)) cell.classList.add('compact-row');
                     if ([1, 3, 5].includes(r)) cell.classList.add('house-row');
                     if ([2, 4, 6].includes(r)) cell.classList.add('number-row');
 
@@ -446,12 +442,11 @@
                     if(r === 5) titleText = houseNamesR5[c-1];
                     
                     if(titleText) {
-                        cell.innerHTML = `<span class="cell-title">${titleText}</span>`;
+                        cell.innerHTML = `<span class="cell-title" id="title-R${r}-C${c}">${titleText}</span>`;
                     } else {
                         cell.innerHTML = `<span class="cell-value" id="val-R${r}-C${c}">-</span>`;
                     }
 
-                    // ผูก Event การคลิกเพื่อ Interaction
                     cell.onclick = () => onCellClick(r, c);
                     chartContainer.appendChild(cell);
                 }
@@ -468,6 +463,8 @@
                     cell.className = 'taksa-cell empty';
                 } else {
                     cell.className = 'taksa-cell';
+                    cell.id = `taksa-cell-${num}`;
+                    cell.onclick = () => onTaksaClick(num); // เพิ่ม Event Click ตารางทักษา
                     cell.innerHTML = `
                         <span class="taksa-top" id="taksa-orig-${num}">-</span>
                         <span class="taksa-mid">${num}</span>
@@ -478,45 +475,41 @@
             });
         }
 
-        const basicStarNames = ["", "อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
+        // ==========================================
+        // ฟังก์ชันดึงสัญลักษณ์ทักษา (Emojis)
+        // ==========================================
+        function getTaksaSymbolHtml(targetNum) {
+            const mode = document.getElementById("chartTaksaSymbolMode").value; // none, orig, trans
+            if (mode === "none") return "";
+            
+            const taksaName = (mode === "orig") ? currentTaksaOrig[targetNum] : currentTaksaTrans[targetNum];
+            if (!taksaName) return "";
+            
+            const baseName = taksaName.replace("จร", ""); // ตัดคำว่า "จร" ออกเพื่อเทียบหา Emojis
+            const symbol = taksaSymbols[baseName];
+            
+            return symbol ? `<span style="font-size: 13px; margin-right: 4px; display: inline-block;">${symbol}</span>` : "";
+        }
 
+        const basicStarNames = ["", "อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
         const starPowerMap = {
-            3: { name: "อังคาร", star: 3 },
-            4: { name: "พุธ", star: 4 },
-            5: { name: "พฤหัส", star: 5 },
-            6: { name: "อาทิตย์", star: 1 },
-            7: { name: "เสาร์", star: 7 },
-            8: { name: "อังคาร", star: 3 },
-            9: { name: "พระเกตุ", star: null }, 
-            10: { name: "เสาร์", star: 7 },
-            11: { name: "ราชาโชค", star: null }, 
-            12: { name: "ราหู", star: 8 },
-            13: { name: "มหาอุตต์", star: null }, 
-            14: { name: "จักรพรรดิ์", star: null }, 
-            15: { name: "จันทร์", star: 2 },
-            16: { name: "โสฬส", star: null }, 
-            17: { name: "พุธ", star: 4 },
-            18: { name: "มหาจักรพรรดิ์", star: null }, 
-            19: { name: "พฤหัส", star: 5 },
-            20: { name: "เสาร์", star: 7 },
+            3: { name: "อังคาร", star: 3 }, 4: { name: "พุธ", star: 4 }, 5: { name: "พฤหัส", star: 5 },
+            6: { name: "อาทิตย์", star: 1 }, 7: { name: "เสาร์", star: 7 }, 8: { name: "อังคาร", star: 3 },
+            9: { name: "พระเกตุ", star: null }, 10: { name: "เสาร์", star: 7 }, 11: { name: "ราชาโชค", star: null }, 
+            12: { name: "ราหู", star: 8 }, 13: { name: "มหาอุตต์", star: null }, 14: { name: "จักรพรรดิ์", star: null }, 
+            15: { name: "จันทร์", star: 2 }, 16: { name: "โสฬส", star: null }, 17: { name: "พุธ", star: 4 },
+            18: { name: "มหาจักรพรรดิ์", star: null }, 19: { name: "พฤหัส", star: 5 }, 20: { name: "เสาร์", star: 7 },
             21: { name: "ศุกร์", star: 6 }
         };
 
         function getRelationships(baseStar, mappedStar) {
             if (!mappedStar) return []; 
             let rels = [];
-            if (baseStar === mappedStar) {
-                rels.push("กำลังตัวเอง");
-                return rels; 
-            }
+            if (baseStar === mappedStar) return ["กำลังตัวเอง"];
             const pair = `${Math.min(baseStar, mappedStar)}-${Math.max(baseStar, mappedStar)}`;
-            const friends = ["1-2", "3-4", "5-6", "7-8"];
-            if (friends.includes(pair)) rels.push("คู่มิตร");
-            const enemies = ["1-3", "2-5", "4-8", "6-7"];
-            if (enemies.includes(pair)) rels.push("คู่ศัตรู");
-            const elements = {
-                "1-3": "ธาตุไฟ", "2-5": "ธาตุน้ำ", "4-8": "ธาตุลม", "6-7": "ธาตุดิน"
-            };
+            if (["1-2", "3-4", "5-6", "7-8"].includes(pair)) rels.push("คู่มิตร");
+            if (["1-3", "2-5", "4-8", "6-7"].includes(pair)) rels.push("คู่ศัตรู");
+            const elements = { "1-3": "ธาตุไฟ", "2-5": "ธาตุน้ำ", "4-8": "ธาตุลม", "6-7": "ธาตุดิน" };
             if (elements[pair]) rels.push(elements[pair]);
             return rels;
         }
@@ -531,7 +524,6 @@
         }
 
         const monthBaseNumbers = [2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 1];
-
         function getSequence(base) {
             let seq = [];
             for (let i = 0; i < 7; i++) {
@@ -563,11 +555,15 @@
 
         function calculateTaksa(dayNumber, fullAge, runningAge) {
             const displayMode = document.getElementById("taksaDisplayMode").value;
+            currentTaksaOrig = {};
+            currentTaksaTrans = {};
 
             const origStartIndex = taksaOriginalPath.indexOf(dayNumber);
             for (let i = 0; i < 8; i++) {
                 const currentPosIndex = (origStartIndex + i) % 8;
                 const posNum = taksaOriginalPath[currentPosIndex];
+                currentTaksaOrig[posNum] = taksaNames[i]; // บันทึก Data ทักษาเดิม
+                
                 const cell = document.getElementById(`taksa-orig-${posNum}`);
                 if (cell) {
                     if (displayMode === "transOnly") cell.innerHTML = ""; 
@@ -577,7 +573,6 @@
 
             const ageModeSelect = document.getElementById("ageMode");
             const ageToUse = (ageModeSelect && ageModeSelect.value === "full") ? fullAge : runningAge;
-
             let transitStartIndex = taksaTransitPath.indexOf(dayNumber);
             if (dayNumber === 5) transitStartIndex = 6; 
 
@@ -588,6 +583,8 @@
             for (let i = 0; i < 8; i++) {
                 const currentPosIndex = (transitNameStartIndex + i) % 8;
                 const posNum = taksaOriginalPath[currentPosIndex];
+                currentTaksaTrans[posNum] = taksaNames[i] + "จร"; // บันทึก Data ทักษาจร
+                
                 const cell = document.getElementById(`taksa-trans-${posNum}`);
                 if (cell) {
                     if (displayMode === "origOnly") cell.innerHTML = ""; 
@@ -597,38 +594,48 @@
         }
 
         // ----------------------------------------------------
-        // ระบบโต้ตอบการคลิกเลือกตัวเลขแบบ Multi-select
+        // ระบบโต้ตอบการคลิกเลือก (Main Chart + Taksa Table)
         // ----------------------------------------------------
+        function onTaksaClick(num) {
+            if (selectedTaksaNumber === num) {
+                selectedTaksaNumber = null;
+            } else {
+                selectedTaksaNumber = num;
+                selectedPrimaryCells.clear();
+                selectedR9Cols.clear();
+            }
+            updateInteractiveHighlights();
+        }
+
         function onCellClick(row, col) {
-            // อนุญาตคลิกแถว R2, R4, R6 และ R9
             if ([2, 4, 6].includes(row)) {
                 const key = `R${row}-C${col}`;
-                // Toggle การเลือก (ถ้ามีอยู่ให้ลบ ถ้าไม่มีให้เพิ่ม)
                 if (selectedPrimaryCells.has(key)) selectedPrimaryCells.delete(key);
                 else selectedPrimaryCells.add(key);
             } else if (row === 9) {
-                // Toggle การเลือก R9
                 if (selectedR9Cols.has(col)) selectedR9Cols.delete(col);
                 else selectedR9Cols.add(col);
             } else {
-                return; // ไม่สนใจการคลิกแถวอื่น
+                return; 
             }
-
+            selectedTaksaNumber = null; // ปิดไฮไลท์ทักษาเมื่อคลิกตารางหลัก
             updateInteractiveHighlights();
         }
 
         function updateInteractiveHighlights() {
-            // 1. ล้างคลาสไฮไลท์ทั้งหมดก่อนวาดใหม่
+            // 1. ล้างคลาสไฮไลท์ทั้งหมดก่อน
             document.querySelectorAll('.chart-cell').forEach(cell => {
                 cell.classList.remove(
                     'selected-primary-top', 'selected-primary-bottom', 
                     'selected-related-top', 'selected-related-bottom', 
-                    'r9-active', 'r7-active', 'star-highlight'
+                    'r9-active', 'r7-active', 'star-highlight',
+                    'dynamic-border-bottom-none', 'dynamic-border-top-none'
                 );
                 cell.style.backgroundColor = ''; 
             });
+            document.querySelectorAll('.taksa-cell').forEach(c => c.classList.remove('active-taksa'));
 
-            // 2. เติมไฮไลท์เทาให้กับ R7 และ R9 ที่ชื่อเหมือนกันอัตโนมัติ (Base rule)
+            // 2. เติมไฮไลท์เทา R7/R9 เสมอ
             for (let c = 1; c <= 7; c++) {
                 const cR7 = document.getElementById(`cell-R7-C${c}`);
                 const cR9 = document.getElementById(`cell-R9-C${c}`);
@@ -638,39 +645,44 @@
                 }
             }
 
-            let targetNums = new Set(); // เก็บตัวเลขทั้งหมดที่ต้องระบายสี (1-7)
+            let targetNums = new Set(); 
+            let highlightRahu = false;
 
-            // 3. จัดการข้อมูลจากการคลิก R2, R4, R6
+            // --- จัดการข้อมูลคลิกจากตารางทักษา (1-8) ---
+            if (selectedTaksaNumber !== null) {
+                const tCell = document.getElementById(`taksa-cell-${selectedTaksaNumber}`);
+                if (tCell) tCell.classList.add('active-taksa');
+
+                if (selectedTaksaNumber >= 1 && selectedTaksaNumber <= 7) {
+                    targetNums.add(selectedTaksaNumber.toString());
+                } else if (selectedTaksaNumber === 8) {
+                    highlightRahu = true; // เปิดโหมดไฮไลท์ราหู (R8=12)
+                }
+            }
+
+            // --- จัดการข้อมูลคลิกจากตารางหลัก ---
             selectedPrimaryCells.forEach(key => {
                 const cell = document.getElementById(`val-${key}`);
-                if (cell && cell.innerText.trim() !== '-') {
-                    targetNums.add(cell.innerText.trim());
-                }
+                if (cell && cell.innerText.trim() !== '-') targetNums.add(cell.innerText.trim());
             });
 
-            // 4. จัดการข้อมูลจากการคลิก R9
             selectedR9Cols.forEach(col => {
                 const cR9 = document.getElementById(`cell-R9-C${col}`);
                 if (cR9) {
-                    cR9.classList.add('r9-active'); // ไฮไลท์ม่วงช่อง R9 ที่คลิก
-                    
+                    cR9.classList.add('r9-active'); 
                     const starName = cR9.dataset.starname;
                     if (starName) {
-                        // ไฮไลท์ช่อง R7 ทุกช่องที่มีชื่อดาวตรงกัน
                         for (let c = 1; c <= 7; c++) {
                             const cR7 = document.getElementById(`cell-R7-C${c}`);
-                            if (cR7 && cR7.dataset.starname === starName) {
-                                cR7.classList.add('r7-active');
-                            }
+                            if (cR7 && cR7.dataset.starname === starName) cR7.classList.add('r7-active');
                         }
-                        // แปลงชื่อดาวเป็นตัวเลข เพื่อส่งไปไฮไลท์ R1-R6
                         const num = basicStarNames.indexOf(starName);
                         if (num > 0) targetNums.add(num.toString());
                     }
                 }
             });
 
-            // 5. ระบายสีช่อง R1-R6 ที่มีตัวเลขตรงกับ targetNums
+            // 3. ระบายสีช่อง R1-R6 
             [2, 4, 6].forEach(r => {
                 for (let c = 1; c <= 7; c++) {
                     const valCell = document.getElementById(`val-R${r}-C${c}`);
@@ -680,12 +692,11 @@
                         const cellBox = document.getElementById(`cell-R${r}-C${c}`);
                         const houseBox = document.getElementById(`cell-R${r-1}-C${c}`);
                         
-                        // ถ้าผู้ใช้คลิกเจาะจงที่เซลล์นี้ ให้ขอบหนา (Primary)
-                        if (selectedPrimaryCells.has(`R${r}-C${c}`)) {
+                        // ถ้าคลิกจากทักษา ให้ถือว่าเป็น primary (เส้นหนา) ทั้งหมด
+                        if (selectedTaksaNumber !== null || selectedPrimaryCells.has(`R${r}-C${c}`)) {
                             cellBox.classList.add('selected-primary-bottom');
                             houseBox.classList.add('selected-primary-top');
                         } else {
-                            // ถ้าโยงมาจากที่อื่น ให้ขอบบาง (Related)
                             cellBox.classList.add('selected-related-bottom');
                             houseBox.classList.add('selected-related-top');
                         }
@@ -693,11 +704,22 @@
                 }
             });
 
-            // 6. ระบายสีช่องผลรวม R8 (เฉพาะคอลัมน์ที่ R6 ตรงกับตัวเลขที่ไฮไลท์)
+            // 4. ระบายสีช่องผลรวม R8 ที่สัมพันกับ R6
             for (let c = 1; c <= 7; c++) {
                 const valR6 = document.getElementById(`val-R6-C${c}`);
-                if (valR6 && targetNums.has(valR6.innerText.trim())) {
-                    highlightSumCell(c);
+                if (valR6 && targetNums.has(valR6.innerText.trim())) highlightSumCell(c);
+            }
+
+            // 5. ไฮไลท์พิเศษสำหรับราหู (R8 = 12) เมื่อคลิกทักษา 8
+            if (highlightRahu) {
+                for (let c = 1; c <= 7; c++) {
+                    const valR8Elem = document.getElementById(`val-R8-C${c}`);
+                    if (valR8Elem && valR8Elem.innerText.trim() === "12") {
+                        const cR8 = document.getElementById(`cell-R8-C${c}`);
+                        const cR9 = document.getElementById(`cell-R9-C${c}`);
+                        if (cR8) cR8.classList.add('selected-primary-top', 'dynamic-border-bottom-none');
+                        if (cR9) cR9.classList.add('selected-primary-bottom', 'dynamic-border-top-none');
+                    }
                 }
             }
         }
@@ -717,6 +739,7 @@
         function resetData() {
             selectedPrimaryCells.clear();
             selectedR9Cols.clear();
+            selectedTaksaNumber = null;
             document.getElementById("fullAge").innerText = '-';
             document.getElementById("runningAge").innerText = '-';
             renderMainChart();
@@ -726,6 +749,7 @@
         function calculateChart() {
             selectedPrimaryCells.clear();
             selectedR9Cols.clear();
+            selectedTaksaNumber = null;
             
             const dayVal = parseInt(document.getElementById("birthDaySelect").value);
             const monthVal = parseInt(document.getElementById("birthMonthSelect").value);
@@ -737,14 +761,11 @@
             const bYear = yearBE - 543;
             const bMonth = monthVal - 1;
             const bDay = dayVal;
-
             const monthNumber = monthBaseNumbers[bMonth];
 
             const today = new Date();
             let fullAge = today.getFullYear() - bYear;
-            if (today.getMonth() < bMonth || (today.getMonth() === bMonth && today.getDate() < bDay)) {
-                fullAge -= 1;
-            }
+            if (today.getMonth() < bMonth || (today.getMonth() === bMonth && today.getDate() < bDay)) fullAge -= 1;
             const runningAge = fullAge + 1;
 
             document.getElementById("fullAge").innerText = fullAge;
@@ -758,10 +779,19 @@
             populateRow("R4", monthSeq);
             populateRow("R6", yearSeq);
 
+            // 1. คำนวณทักษาเพื่อเตรียมข้อมูล Map ไว้สำหรับการเติมสัญลักษณ์
+            calculateTaksa(dayNumber, fullAge, runningAge);
+
+            // 2. เติมข้อมูลและสัญลักษณ์ลงใน R1-R11
             for (let c = 1; c <= 7; c++) {
                 const valR2 = daySeq[c - 1];
                 const valR4 = monthSeq[c - 1];
                 const valR6 = yearSeq[c - 1];
+
+                // เติมสัญลักษณ์หน้าชื่อภพ
+                document.getElementById(`title-R1-C${c}`).innerHTML = getTaksaSymbolHtml(valR2) + houseNamesR1[c - 1];
+                document.getElementById(`title-R3-C${c}`).innerHTML = getTaksaSymbolHtml(valR4) + houseNamesR3[c - 1];
+                document.getElementById(`title-R5-C${c}`).innerHTML = getTaksaSymbolHtml(valR6) + houseNamesR5[c - 1];
 
                 const starR7Name = basicStarNames[valR6];
                 document.getElementById(`val-R7-C${c}`).innerHTML = `<span style="color: #7f8c8d; font-weight: normal; font-size: 12px;">${starR7Name}</span>`;
@@ -771,9 +801,11 @@
 
                 const powerData = starPowerMap[sumR8];
                 const powerR9Name = powerData.name;
-                document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: #7f8c8d; font-weight: normal; font-size: 12px;">${powerR9Name}</span>`;
+                
+                // ถ้ารวมได้ 12 (ราหู) ให้นำสัญลักษณ์ของทักษา 8 มาแปะหน้าชื่อดาวใน R9
+                let r9Symbol = (sumR8 === 12) ? getTaksaSymbolHtml(8) : "";
+                document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: #7f8c8d; font-weight: normal; font-size: 12px;">${r9Symbol}${powerR9Name}</span>`;
 
-                // บันทึก data-starname ลงในเซลล์ เพื่อใช้อ้างอิงการทำไฮไลท์
                 const cellR7 = document.getElementById(`cell-R7-C${c}`);
                 const cellR9 = document.getElementById(`cell-R9-C${c}`);
                 if (cellR7) cellR7.dataset.starname = starR7Name;
@@ -784,35 +816,25 @@
                 const cellR11 = document.getElementById(`val-R11-C${c}`);
 
                 if (rels.length === 0) {
-                    cellR10.innerHTML = ``;
-                    cellR11.innerHTML = ``;
+                    cellR10.innerHTML = ``; cellR11.innerHTML = ``;
                 } else if (rels.length === 1) {
-                    cellR10.innerHTML = formatRelationText(rels[0]);
-                    cellR11.innerHTML = ``;
+                    cellR10.innerHTML = formatRelationText(rels[0]); cellR11.innerHTML = ``;
                 } else if (rels.length === 2) {
-                    cellR10.innerHTML = formatRelationText(rels[0]);
-                    cellR11.innerHTML = formatRelationText(rels[1]);
+                    cellR10.innerHTML = formatRelationText(rels[0]); cellR11.innerHTML = formatRelationText(rels[1]);
                 }
             }
             
-            // วาดไฮไลท์ทุกอย่างให้เรียบร้อยเมื่อคำนวณเสร็จ
             updateInteractiveHighlights();
-            calculateTaksa(dayNumber, fullAge, runningAge);
         }
 
         function exportToImage() {
             const targetElement = document.getElementById("export-area");
-            
-            html2canvas(targetElement, {
-                backgroundColor: "#ffffff",
-                scale: 2 
-            }).then(canvas => {
+            html2canvas(targetElement, { backgroundColor: "#ffffff", scale: 2 }).then(canvas => {
                 let link = document.createElement('a');
                 link.download = 'chart-7stars.png';
                 link.href = canvas.toDataURL("image/png");
                 link.click();
             }).catch(err => {
-                console.error("เกิดข้อผิดพลาดในการบันทึกภาพ:", err);
                 alert("ไม่สามารถบันทึกภาพได้ กรุณาลองใหม่อีกครั้ง");
             });
         }
