@@ -50,6 +50,19 @@
             background-color: #1a252f;
         }
         
+        /* สถานะการเชื่อมต่อ API */
+        .api-status {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background-color: #ffeaa7;
+            color: #d63031;
+        }
+        .api-status.ready {
+            background-color: #55efc4;
+            color: #00b894;
+        }
+
         /* พื้นที่สำหรับออกรูปภาพ (Main Chart + Taksa Panel) */
         #export-area {
             display: flex;
@@ -77,7 +90,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 12px; /* ขนาดตัวอักษรมาตรฐานสำหรับข้อความทุกตำแหน่ง */
+            font-size: 12px;
             position: relative;
             cursor: pointer;
         }
@@ -85,11 +98,11 @@
             background-color: #f1f8ff;
         }
         .cell-title {
-            font-size: 12px; /* ขนาดเท่ากับข้อความอื่นๆ */
+            font-size: 12px;
             color: #7f8c8d;
         }
         .cell-value {
-            font-size: 22px; /* เพิ่มขนาดตัวเลขบนกระดานให้ใหญ่ขึ้น */
+            font-size: 22px;
             font-weight: bold;
             color: var(--primary-color);
         }
@@ -114,9 +127,9 @@
         .taksa-cell.empty {
             background-color: var(--bg-color);
         }
-        .taksa-top { font-size: 12px; color: black; } /* ทักษาเดิมสีดำ */
-        .taksa-bottom { font-size: 12px; color: blue; } /* ทักษาจรสีน้ำเงิน */
-        .taksa-mid { font-size: 26px; font-weight: bold; } /* ขยายตัวเลขทักษาให้ใหญ่ขึ้น */
+        .taksa-top { font-size: 12px; color: black; }
+        .taksa-bottom { font-size: 12px; color: blue; }
+        .taksa-mid { font-size: 26px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -126,6 +139,7 @@
         <div class="form-group">
             <button onclick="exportToImage()">📸 บันทึกเป็นรูปภาพ</button>
             <button onclick="resetData()" style="background-color: #95a5a6;">🔄 คืนค่าตั้งต้น</button>
+            <span id="apiStatus" class="api-status">🔄 กำลังเชื่อมต่อ Google Sheets...</span>
         </div>
     </div>
 
@@ -165,8 +179,11 @@
 
     <script>
         // ----------------------------------------------------
-        // 1. ตัวแปรและ Mapping พื้นฐาน
+        // 1. ตั้งค่าการเชื่อมต่อ Google Sheets API & ตัวแปรหลัก
         // ----------------------------------------------------
+        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzS9qInKDgePHtgrHMjuAVkkcjeiCL9GWLH_82Ufu00suIVBiojuAC-gh2juDt9QzM/exec";
+        let dbData = null; // เก็บข้อมูลที่ดึงมาจาก Google Sheets
+
         const houseNamesR1 = ["อัตตะ", "หินะ", "ธนัง", "ปิตา", "มาตา", "โภคา", "มัชฌิมา"];
         const houseNamesR3 = ["ตนุ", "กดุมภะ", "สหัชชะ", "พันธุ", "ปุตตะ", "อริ", "ปัตนิ"];
         const houseNamesR5 = ["มรณะ", "ศุภะ", "กัมมะ", "ลาภะ", "พยายะ", "ทาสา", "ทาสี"];
@@ -178,7 +195,24 @@
         ];
 
         // ----------------------------------------------------
-        // 2. ฟังก์ชันเรนเดอร์โครงสร้าง Main Chart
+        // 2. ฟังก์ชันดึงข้อมูลจาก Google Sheets
+        // ----------------------------------------------------
+        async function loadDatabase() {
+            const statusElem = document.getElementById("apiStatus");
+            try {
+                const response = await fetch(GAS_API_URL);
+                dbData = await response.json();
+                console.log("โหลดข้อมูลจาก Google Sheets สำเร็จ:", dbData);
+                statusElem.innerText = "🟢 เชื่อมต่อฐานข้อมูล Sheets แล้ว";
+                statusElem.classList.add("ready");
+            } catch (error) {
+                console.error("เกิดข้อผิดพลาดในการโหลดข้อมูล:", error);
+                statusElem.innerText = "🔴 ใช้ฐานข้อมูลสำรองในระบบ";
+            }
+        }
+
+        // ----------------------------------------------------
+        // 3. ฟังก์ชันเรนเดอร์โครงสร้าง UI
         // ----------------------------------------------------
         function renderMainChart() {
             const chartContainer = document.getElementById("mainChart");
@@ -208,9 +242,6 @@
             }
         }
 
-        // ----------------------------------------------------
-        // 3. ฟังก์ชันเรนเดอร์ Taksa Panel
-        // ----------------------------------------------------
         function renderTaksaPanel() {
             const taksaContainer = document.getElementById("taksaPanel");
             taksaContainer.innerHTML = '';
@@ -232,9 +263,8 @@
         }
 
         // ==========================================
-        // ส่วนเพิ่มเติม: ตรรกะอ้างอิงสำหรับ Main Chart
+        // 4. ตรรกะอ้างอิงกำลังดาวและความสัมพันธ์
         // ==========================================
-
         const basicStarNames = ["", "อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
 
         const starPowerMap = {
@@ -261,7 +291,6 @@
 
         function getRelationships(baseStar, mappedStar) {
             if (!mappedStar) return []; 
-            
             let rels = [];
             
             if (baseStar === mappedStar) {
@@ -270,7 +299,6 @@
             }
 
             const pair = `${Math.min(baseStar, mappedStar)}-${Math.max(baseStar, mappedStar)}`;
-
             const friends = ["1-2", "3-4", "5-6", "7-8"];
             if (friends.includes(pair)) rels.push("คู่มิตร");
 
@@ -286,9 +314,8 @@
         }
 
         // ----------------------------------------------------
-        // 4. ฟังก์ชันหลักสำหรับคำนวณ
+        // 5. ตรรกะการคำนวณหลัก
         // ----------------------------------------------------
-
         const monthBaseNumbers = [2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 1];
         const zodiacNumbers = [1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5];
 
@@ -312,14 +339,11 @@
             }
         }
 
-        // ==========================================
-        // ส่วนเพิ่มเติม: ระบบทักษาเดิมและทักษาจร
-        // ==========================================
+        // ระบบทักษา
         const taksaNames = ["บริวาร", "อายุ", "เดช", "ศรี", "มูละ", "อุตสาหะ", "มนตรี", "กาลี"];
         const taksaOriginalPath = [1, 2, 3, 4, 7, 5, 8, 6];
         const taksaTransitPath = [1, 5, 2, 3, 4, 7, 5, 8, 6];
 
-        // ฟังก์ชันกำหนดสีตัวอักษร ศรี/กาลี
         function formatTaksaName(name) {
             if (name === "กาลี") {
                 return `<span style="color: red; font-weight: bold;">${name}</span>`;
@@ -330,7 +354,6 @@
         }
 
         function calculateTaksa(dayNumber, fullAge, runningAge) {
-            // --- 1. คำนวณทักษาเดิม ---
             const origStartIndex = taksaOriginalPath.indexOf(dayNumber);
             for (let i = 0; i < 8; i++) {
                 const currentPosIndex = (origStartIndex + i) % 8;
@@ -341,7 +364,6 @@
                 }
             }
 
-            // --- 2. คำนวณทักษาจร ---
             const ageModeSelect = document.getElementById("ageMode");
             const ageToUse = (ageModeSelect && ageModeSelect.value === "full") ? fullAge : runningAge;
 
@@ -365,7 +387,7 @@
         }
 
         function highlightRelations(row, col) {
-            console.log(`คลิกที่ Row: ${row}, Col: ${col} - เตรียมคำนวณสายโยง (สามเหลี่ยม)`);
+            console.log(`คลิกที่ Row: ${row}, Col: ${col}`);
         }
 
         function resetData() {
@@ -418,19 +440,16 @@
             populateRow("R4", monthSeq);
             populateRow("R6", yearSeq);
 
-            // 7. คำนวณแถวที่เหลือ (R7 ถึง R11) ทีละคอลัมน์
             for (let c = 1; c <= 7; c++) {
                 const valR2 = daySeq[c - 1];
                 const valR4 = monthSeq[c - 1];
                 const valR6 = yearSeq[c - 1];
 
-                // R7: แสดงชื่อดาวของแถวปีเกิด (ปรับขนาดฟอนต์ได้ที่ font-size ด้านล่าง)
                 document.getElementById(`val-R7-C${c}`).innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${basicStarNames[valR6]}</span>`;
 
                 const sumR8 = valR2 + valR4 + valR6;
                 document.getElementById(`val-R8-C${c}`).innerText = sumR8;
 
-                // R9: แสดงชื่อกำลังดาว (ปรับขนาดฟอนต์ได้ที่ font-size ด้านล่าง)
                 const powerData = starPowerMap[sumR8];
                 document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${powerData.name}</span>`;
 
@@ -438,13 +457,12 @@
                 const cellR10 = document.getElementById(`val-R10-C${c}`);
                 const cellR11 = document.getElementById(`val-R11-C${c}`);
 
-                // R10 & R11: แสดงความสัมพันธ์คู่ดาว และเว้นว่างหากไม่มีความสัมพันธ์
                 if (rels.length === 0) {
-                    cellR10.innerHTML = ``; // เว้นว่าง
-                    cellR11.innerHTML = ``; // เว้นว่าง
+                    cellR10.innerHTML = ``;
+                    cellR11.innerHTML = ``;
                 } else if (rels.length === 1) {
                     cellR10.innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${rels[0]}</span>`;
-                    cellR11.innerHTML = ``; // เว้นว่าง
+                    cellR11.innerHTML = ``;
                 } else if (rels.length === 2) {
                     cellR10.innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${rels[0]}</span>`;
                     cellR11.innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${rels[1]}</span>`;
@@ -455,7 +473,7 @@
         }
 
         // ----------------------------------------------------
-        // 5. ฟังก์ชันส่งออกเป็นรูปภาพ
+        // 6. ฟังก์ชันส่งออกเป็นรูปภาพ
         // ----------------------------------------------------
         function exportToImage() {
             const targetElement = document.getElementById("export-area");
@@ -477,6 +495,7 @@
         window.onload = () => {
             renderMainChart();
             renderTaksaPanel();
+            loadDatabase(); // สั่งดึงข้อมูลจาก Google Sheets
         };
     </script>
 </body>
