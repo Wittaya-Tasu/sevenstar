@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>.เลข 7ตัว 4ฐาน</title>
+    <title>ระบบเลข 7 ตัว 4 ฐาน</title>
     <!-- โหลดไลบรารี html2canvas สำหรับแปลง HTML เป็นรูปภาพ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
@@ -18,7 +18,7 @@
             padding: 20px;
             background-color: #f9f9f9;
         }
-        /* จัด Toolbar และ Header ให้อยู่ชิดซ้ายตามการจัดระเบียบงาน */
+        /* จัด Toolbar และ Header ให้อยู่ชิดซ้าย */
         .toolbar, .header-panel {
             display: flex;
             flex-direction: column;
@@ -81,12 +81,12 @@
             width: fit-content;
         }
 
-        /* โครงสร้าง Main Chart (คอลัมน์ป้ายกำกับ + 7 คอลัมน์ดวง) */
+        /* โครงสร้าง Main Chart */
         .main-chart {
             display: grid;
             grid-template-columns: var(--grid-cols, 35px repeat(7, 80px));
-            gap: 2px;
-            background-color: var(--border-color);
+            gap: 0; /* เปลี่ยน gap เป็น 0 และใช้ border ของตัวเซลล์เองเพื่อเชื่อมกรอบ */
+            background-color: white;
             border: 2px solid var(--border-color);
         }
 
@@ -100,11 +100,14 @@
             align-items: center;
             justify-content: center;
             user-select: none;
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            box-sizing: border-box;
         }
 
         .chart-cell {
             background-color: white;
-            height: 50px; /* ความสูงมาตรฐานสำหรับแถวตัวเลข R2, R4, R6, R8 */
+            height: 50px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -113,23 +116,42 @@
             position: relative;
             cursor: pointer;
             box-sizing: border-box;
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
         }
         
-        /* ปรับความสูงพิเศษ 32px สำหรับแถว R1, R3, R5, R7, R9, R10, R11 */
+        /* ความสูงเตี้ยลงสำหรับแถว R1, R3, R5, R7, R9, R10, R11 */
         .chart-cell.compact-row, .row-label-cell.compact-row {
             height: 32px;
         }
 
-        /* รวมเส้นกรอบคู่ภพ + ตัวเลข (R1+R2, R3+R4, R5+R6) */
+        /* ----------------------------------------------------
+           ปรับแต่งเส้นกรอบคู่ภพ (R1+R2, R3+R4, R5+R6) ให้รวมกัน
+        ---------------------------------------------------- */
         .chart-cell.house-row {
-            border-bottom: none !important;
-            padding-bottom: 0;
-            justify-content: flex-end;
+            border-bottom: none !important; /* เอาเส้นขอบล่างของแถวภพออก */
+            justify-content: center; /* จัดชื่อภพให้อยู่ตรงกลางช่องพอดี */
         }
         .chart-cell.number-row {
-            border-top: none !important;
-            padding-top: 0;
-            justify-content: flex-start;
+            justify-content: center; /* จัดตัวเลขให้อยู่กึ่งกลาง */
+        }
+        
+        .row-label-cell.house-label {
+            border-bottom: none !important;
+        }
+
+        /* สไตล์ชื่อภพ: ตัวหนา สีดำ */
+        .cell-title {
+            font-size: 12px;
+            color: #000000;
+            font-weight: bold;
+        }
+        
+        /* สไตล์ตัวเลขบนกระดาน */
+        .cell-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary-color);
         }
 
         /* ไฮไลท์สีเทาจางๆ เมื่อชื่อดาวซ้ำกันใน R7 และ R9 */
@@ -139,15 +161,6 @@
 
         .chart-cell:hover {
             background-color: #f1f8ff;
-        }
-        .cell-title {
-            font-size: 12px;
-            color: #7f8c8d;
-        }
-        .cell-value {
-            font-size: 22px;
-            font-weight: bold;
-            color: var(--primary-color);
         }
 
         /* โครงสร้าง Taksa Panel (3x3) */
@@ -186,7 +199,7 @@
         </div>
     </div>
 
-    <!-- Header Panel (ระบบเลือกวัน/เดือน/ปี พ.ศ. + ปรับแต่งวันเกิดและนักษัตร) -->
+    <!-- Header Panel -->
     <div class="header-panel">
         <div class="form-group">
             <label>วันเกิด:</label>
@@ -215,7 +228,6 @@
             <input type="time" id="birthTime">
         </div>
 
-        <!-- แถบตั้งค่าวันเกิดทางโหราศาสตร์ และปีนักษัตร (แก้ไขได้) -->
         <div class="form-group" style="margin-top: 5px; background: #f8f9fa; padding: 8px; border-radius: 4px; width: 100%;">
             <label>วัน (ทางโหราศาสตร์):</label>
             <select id="astroWeekdaySelect">
@@ -257,7 +269,6 @@
                 <option value="full">อายุเต็ม</option>
             </select>
 
-            <!-- ตัวเลือกสลับโหมดการแสดงผลทักษา -->
             <label style="margin-left: 15px;">แสดงทักษา:</label>
             <select id="taksaDisplayMode" onchange="calculateChart()">
                 <option value="both">ทั้งสองระบบ (เดิม+จร)</option>
@@ -267,7 +278,7 @@
         </div>
     </div>
 
-    <!-- พื้นที่แผนผัง (ส่วนที่จะถูกบันทึกเป็นภาพ) -->
+    <!-- พื้นที่แผนผัง -->
     <div id="export-area">
         <!-- Main Chart -->
         <div id="mainChart" class="main-chart">
@@ -281,9 +292,6 @@
     </div>
 
     <script>
-        // ====================================================
-        // สวิตช์เปิด/ปิด การแสดงป้ายชื่อแถว R1-R11 ด้านหน้า
-        // ====================================================
         const SHOW_ROW_LABELS = true;
 
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzS9qInKDgePHtgrHMjuAVkkcjeiCL9GWLH_82Ufu00suIVBiojuAC-gh2juDt9QzM/exec";
@@ -299,9 +307,6 @@
             8, 5, 7
         ];
 
-        // ----------------------------------------------------
-        // 1. ฟังก์ชันสร้าง Dropdown วัน/เดือน/ปี พ.ศ.
-        // ----------------------------------------------------
         function initDateOptions() {
             const daySelect = document.getElementById("birthDaySelect");
             daySelect.innerHTML = "";
@@ -315,12 +320,11 @@
             for (let y = currentYearBE; y >= currentYearBE - 100; y--) {
                 yearSelect.innerHTML += `<option value="${y}">${y}</option>`;
             }
-            yearSelect.value = 2527; // ตั้งค่าเริ่มต้น
+            yearSelect.value = 2527; 
             
             autoUpdateBirthDetails();
         }
 
-        // ฟังก์ชันคำนวณวันและปีนักษัตรให้อัตโนมัติเมื่อเปลี่ยนวันเกิด (แต่ผู้ใช้ยังแก้เองได้)[cite: 6, 7]
         function autoUpdateBirthDetails() {
             const dayVal = parseInt(document.getElementById("birthDaySelect").value);
             const monthVal = parseInt(document.getElementById("birthMonthSelect").value);
@@ -334,26 +338,20 @@
 
             const bDate = new Date(bYear, bMonth, bDay);
 
-            // 1. วันในสัปดาห์ (1=อาทิตย์ ... 7=เสาร์)[cite: 6]
             const dayNumber = bDate.getDay() + 1;
             document.getElementById("astroWeekdaySelect").value = dayNumber;
 
-            // 2. ปีนักษัตรตามกฎ 13 เมษายน (1984/2527 = ชวด)[cite: 5, 6, 7]
             let adjustedYear = bYear;
             if (bMonth < 3 || (bMonth === 3 && bDay < 13)) {
                 adjustedYear -= 1;
             }
             const diffFromBase = adjustedYear - 1984; 
             const zodiacIndex = ((diffFromBase % 12) + 12) % 12;
-            const zodiacValues = [1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5]; // 1-7 ตาม KB-001[cite: 6]
             
             const zodiacSelect = document.getElementById("astroZodiacSelect");
             zodiacSelect.selectedIndex = zodiacIndex;
         }
 
-        // ----------------------------------------------------
-        // 2. ฟังก์ชันดึงข้อมูลจาก Google Sheets
-        // ----------------------------------------------------
         async function loadDatabase() {
             const statusElem = document.getElementById("apiStatus");
             try {
@@ -368,9 +366,6 @@
             }
         }
 
-        // ----------------------------------------------------
-        // 3. ฟังก์ชันเรนเดอร์โครงสร้าง UI
-        // ----------------------------------------------------
         function renderMainChart() {
             const chartContainer = document.getElementById("mainChart");
             chartContainer.innerHTML = ''; 
@@ -388,6 +383,9 @@
                     if ([1, 3, 5, 7, 9, 10, 11].includes(r)) {
                         labelCell.classList.add('compact-row');
                     }
+                    if ([1, 3, 5].includes(r)) {
+                        labelCell.classList.add('house-label');
+                    }
                     labelCell.innerText = `R${r}`;
                     chartContainer.appendChild(labelCell);
                 }
@@ -399,12 +397,10 @@
                     cell.dataset.col = c;
                     cell.id = `cell-R${r}-C${c}`;
                     
-                    // ปรับความสูง 32px สำหรับแถว R1, R3, R5, R7, R9, R10, R11
                     if ([1, 3, 5, 7, 9, 10, 11].includes(r)) {
                         cell.classList.add('compact-row');
                     }
 
-                    // ปรับแต่งเส้นกรอบให้ R1+R2, R3+R4, R5+R6 เชื่อมเป็นกล่องเดียวกัน
                     if ([1, 3, 5].includes(r)) cell.classList.add('house-row');
                     if ([2, 4, 6].includes(r)) cell.classList.add('number-row');
 
@@ -413,7 +409,6 @@
                     if(r === 3) titleText = houseNamesR3[c-1];
                     if(r === 5) titleText = houseNamesR5[c-1];
                     
-                    // แถวภพ R1, R3, R5 เอาขีดเครื่องหมาย "-" ออก
                     if(titleText) {
                         cell.innerHTML = `<span class="cell-title">${titleText}</span>`;
                     } else {
@@ -446,9 +441,6 @@
             });
         }
 
-        // ==========================================
-        // 4. ตรรกะอ้างอิงกำลังดาวและความสัมพันธ์
-        // ==========================================
         const basicStarNames = ["", "อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
 
         const starPowerMap = {
@@ -508,9 +500,6 @@
             return `<span style="color: ${color}; font-weight: normal; font-size: 12px;">${text}</span>`;
         }
 
-        // ----------------------------------------------------
-        // 5. ตรรกะการคำนวณหลัก
-        // ----------------------------------------------------
         const monthBaseNumbers = [2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 1];
 
         function getSequence(base) {
@@ -533,7 +522,6 @@
             }
         }
 
-        // ระบบทักษา
         const taksaNames = ["บริวาร", "อายุ", "เดช", "ศรี", "มูละ", "อุตสาหะ", "มนตรี", "กาลี"];
         const taksaOriginalPath = [1, 2, 3, 4, 7, 5, 8, 6];
         const taksaTransitPath = [1, 5, 2, 3, 4, 7, 5, 8, 6];
@@ -550,9 +538,8 @@
         }
 
         function calculateTaksa(dayNumber, fullAge, runningAge) {
-            const displayMode = document.getElementById("taksaDisplayMode").value; // both, origOnly, transOnly
+            const displayMode = document.getElementById("taksaDisplayMode").value;
 
-            // 1. ทักษาเดิม
             const origStartIndex = taksaOriginalPath.indexOf(dayNumber);
             for (let i = 0; i < 8; i++) {
                 const currentPosIndex = (origStartIndex + i) % 8;
@@ -560,14 +547,13 @@
                 const cell = document.getElementById(`taksa-orig-${posNum}`);
                 if (cell) {
                     if (displayMode === "transOnly") {
-                        cell.innerHTML = ""; // ซ่อนทักษาเดิม
+                        cell.innerHTML = ""; 
                     } else {
                         cell.innerHTML = formatTaksaName(taksaNames[i], false);
                     }
                 }
             }
 
-            // 2. ทักษาจร
             const ageModeSelect = document.getElementById("ageMode");
             const ageToUse = (ageModeSelect && ageModeSelect.value === "full") ? fullAge : runningAge;
 
@@ -586,7 +572,7 @@
                 const cell = document.getElementById(`taksa-trans-${posNum}`);
                 if (cell) {
                     if (displayMode === "origOnly") {
-                        cell.innerHTML = ""; // ซ่อนทักษาจร
+                        cell.innerHTML = ""; 
                     } else {
                         cell.innerHTML = formatTaksaName(taksaNames[i], true);
                     }
@@ -610,7 +596,6 @@
             const monthVal = parseInt(document.getElementById("birthMonthSelect").value);
             const yearBE = parseInt(document.getElementById("birthYearBE").value);
             
-            // อ่านค่าวันเกิดและปีนักษัตรจาก Dropdown ที่สามารถปรับแก้เองได้
             const dayNumber = parseInt(document.getElementById("astroWeekdaySelect").value);
             const yearNumber = parseInt(document.getElementById("astroZodiacSelect").value);
 
@@ -620,7 +605,6 @@
 
             const monthNumber = monthBaseNumbers[bMonth];
 
-            // คำนวณอายุ
             const today = new Date();
             let fullAge = today.getFullYear() - bYear;
             if (today.getMonth() < bMonth || (today.getMonth() === bMonth && today.getDate() < bDay)) {
@@ -639,23 +623,24 @@
             populateRow("R4", monthSeq);
             populateRow("R6", yearSeq);
 
-            // คำนวณ R7 - R11 พร้อมตรวจเช็กการไฮไลท์ดาวซ้ำ
             for (let c = 1; c <= 7; c++) {
                 const valR2 = daySeq[c - 1];
                 const valR4 = monthSeq[c - 1];
                 const valR6 = yearSeq[c - 1];
 
+                // R7: ชื่อดาว (ตัวปกติ สีเทา #7f8c8d)
                 const starR7Name = basicStarNames[valR6];
-                document.getElementById(`val-R7-C${c}`).innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${starR7Name}</span>`;
+                document.getElementById(`val-R7-C${c}`).innerHTML = `<span style="color: #7f8c8d; font-weight: normal; font-size: 12px;">${starR7Name}</span>`;
 
                 const sumR8 = valR2 + valR4 + valR6;
                 document.getElementById(`val-R8-C${c}`).innerText = sumR8;
 
+                // R9: ชื่อกำลังดาว (ตัวปกติ สีเทา #7f8c8d)
                 const powerData = starPowerMap[sumR8];
                 const powerR9Name = powerData.name;
-                document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: black; font-weight: normal; font-size: 12px;">${powerR9Name}</span>`;
+                document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: #7f8c8d; font-weight: normal; font-size: 12px;">${powerR9Name}</span>`;
 
-                // --- ตรวจสอบชื่อดาว R7 และ R9 หากซ้ำกัน ให้ไฮไลท์สีเทาจางๆ ---
+                // ไฮไลท์เมื่อ R7 และ R9 ชื่อดาวซ้ำกัน
                 const cellR7 = document.getElementById(`cell-R7-C${c}`);
                 const cellR9 = document.getElementById(`cell-R9-C${c}`);
                 
@@ -667,7 +652,6 @@
                     cellR9.classList.remove("star-highlight");
                 }
 
-                // คำนวณคู่ความสัมพันธ์ R10 & R11
                 const rels = getRelationships(valR6, powerData.star);
                 const cellR10 = document.getElementById(`val-R10-C${c}`);
                 const cellR11 = document.getElementById(`val-R11-C${c}`);
@@ -687,9 +671,6 @@
             calculateTaksa(dayNumber, fullAge, runningAge);
         }
 
-        // ----------------------------------------------------
-        // 6. ฟังก์ชันส่งออกเป็นรูปภาพ
-        // ----------------------------------------------------
         function exportToImage() {
             const targetElement = document.getElementById("export-area");
             
