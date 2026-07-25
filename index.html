@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>.ระบบเลข 7 ตัว 4 ฐาน</title>
+    <title>ระบบเลข 7 ตัว 4 ฐาน</title>
     <!-- โหลดไลบรารี html2canvas สำหรับแปลง HTML เป็นรูปภาพ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
@@ -56,7 +56,6 @@
             background-color: #1a252f;
         }
         
-        /* สถานะการเชื่อมต่อ API */
         .api-status {
             font-size: 12px;
             padding: 4px 8px;
@@ -69,7 +68,6 @@
             color: #00b894;
         }
 
-        /* พื้นที่สำหรับออกรูปภาพ (Main Chart + Right Panel) */
         #export-area {
             display: flex;
             gap: 30px;
@@ -81,14 +79,12 @@
             width: fit-content;
         }
 
-        /* คอลัมน์ขวาสำหรับรวม Taksa Panel และ Taksa Meanings */
         .right-panel {
             display: flex;
             flex-direction: column;
             gap: 15px;
         }
 
-        /* โครงสร้าง Main Chart */
         .main-chart {
             display: grid;
             grid-template-columns: var(--grid-cols, 35px repeat(7, 80px));
@@ -142,6 +138,10 @@
             border-bottom: none !important;
         }
 
+        /* พื้นหลังสี ภพ (ศรี และ กาลี) */
+        .bg-sri { background-color: #e8f8f5 !important; }
+        .bg-kalee { background-color: #fadbd8 !important; }
+
         /* สไตล์ระบบคลิกเลือก */
         .chart-cell.selected-primary-top {
             box-shadow: inset 0 3px 0 #2980b9, inset 3px 0 0 #2980b9, inset -3px 0 0 #2980b9 !important;
@@ -185,6 +185,7 @@
             color: var(--primary-color);
         }
 
+        /* ไฮไลท์เมื่อชื่อดาวและกำลังดาวตรงกันใน R7, R9 */
         .chart-cell.star-highlight {
             background-color: #d1d8e0 !important;
         }
@@ -192,7 +193,6 @@
             background-color: #f1f8ff;
         }
 
-        /* โครงสร้าง Taksa Panel (3x3) */
         .taksa-panel {
             display: grid;
             grid-template-columns: repeat(3, 88px);
@@ -225,7 +225,6 @@
         .taksa-bottom { font-size: 11px; color: blue; }
         .taksa-mid { font-size: 26px; font-weight: bold; }
 
-        /* แผงแสดงความหมายทักษา (2 คอลัมน์ แถวละ 4 ความหมาย) */
         .taksa-meanings-panel {
             display: grid;
             grid-template-columns: repeat(2, 130px);
@@ -241,18 +240,18 @@
             align-items: center;
             gap: 6px;
         }
-        .meaning-symbol {
+        
+        /* สไตล์บังคับสัญลักษณ์ให้เป็นสีดำล้วน */
+        .mono-emoji {
+            filter: grayscale(100%) brightness(0);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 18px;
-            text-align: center;
         }
     </style>
 </head>
 <body>
 
-    <!-- Toolbar -->
     <div class="toolbar">
         <div class="form-group">
             <button onclick="exportToImage()">📸 บันทึกเป็นรูปภาพ</button>
@@ -261,7 +260,6 @@
         </div>
     </div>
 
-    <!-- Header Panel -->
     <div class="header-panel">
         <div class="form-group">
             <label>วันเกิด:</label>
@@ -334,26 +332,26 @@
 
     <!-- พื้นที่แผนผัง -->
     <div id="export-area">
-        <!-- Main Chart -->
         <div id="mainChart" class="main-chart">
             <!-- ข้อมูลจะถูก Render ผ่าน JavaScript -->
         </div>
 
-        <!-- Right Panel (Taksa Panel + Meanings 2 Columns) -->
+        <!-- Right Panel (Taksa Panel + Meanings) -->
         <div class="right-panel">
             <div id="taksaPanel" class="taksa-panel">
                 <!-- Taksa Panel 3x3 -->
             </div>
-            <!-- แผงความหมายทักษา 2 คอลัมน์ แถวละ 4 ความหมาย เริ่มจากบริวาร -->
+            
+            <!-- แผงความหมายทักษา -->
             <div class="taksa-meanings-panel">
-                <div class="meaning-item"><span class="meaning-symbol">👤</span> บริวาร</div>
-                <div class="meaning-item"><span class="meaning-symbol">💰</span> มูละ</div>
-                <div class="meaning-item"><span class="meaning-symbol">✚</span> อายุ</div>
-                <div class="meaning-item"><span class="meaning-symbol">🏃</span> อุตสาหะ</div>
-                <div class="meaning-item"><span class="meaning-symbol">✊</span> เดช</div>
-                <div class="meaning-item"><span class="meaning-symbol">🤲</span> มนตรี</div>
-                <div class="meaning-item"><span class="meaning-symbol"><span style="display:inline-block;width:10px;height:10px;background-color:#27ae60;"></span></span> ศรี</div>
-                <div class="meaning-item"><span class="meaning-symbol" style="color:red; font-size:14px; font-weight:bold;">🔺</span> กาลี</div>
+                <div class="meaning-item"><span class="mono-emoji" style="width: 18px;">👤</span> บริวาร</div>
+                <div class="meaning-item"><span class="mono-emoji" style="width: 18px;">💰</span> มูละ</div>
+                <div class="meaning-item"><span class="mono-emoji" style="width: 18px;">✚</span> อายุ</div>
+                <div class="meaning-item"><span class="mono-emoji" style="width: 18px;">🏃</span> อุตสาหะ</div>
+                <div class="meaning-item"><span class="mono-emoji" style="width: 18px;">✊</span> เดช</div>
+                <div class="meaning-item"><span class="mono-emoji" style="width: 18px;">🤲</span> มนตรี</div>
+                <div class="meaning-item"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;"><span style="display:inline-block;width:10px;height:10px;background-color:#27ae60;"></span></span> ศรี</div>
+                <div class="meaning-item"><span style="color:red; font-size:15px; font-weight:bold; width:18px; display:inline-flex; align-items:center; justify-content:center; line-height:10px;">🔺</span> กาลี</div>
             </div>
         </div>
     </div>
@@ -376,31 +374,28 @@
 
         const taksaGridPositions = [1, 2, 3, 6, null, 4, 8, 5, 7];
         
-        // สไตล์สัญลักษณ์ทักษาแบบขาว-ดำ ยกเว้น ศรี และ กาลี (กาลีปรับขนาดใหญ่ขึ้น)
+        // สไตล์สัญลักษณ์ทักษา (บังคับขาวดำสำหรับสัญลักษณ์ทั่วไป)
         const taksaSymbols = {
-            "บริวาร": "👤",
-            "อายุ": "✚",
-            "เดช": "✊",
+            "บริวาร": '<span class="mono-emoji">👤</span>',
+            "อายุ": '<span class="mono-emoji">✚</span>',
+            "เดช": '<span class="mono-emoji">✊</span>',
             "ศรี": '<span style="display:inline-block; width:10px; height:10px; background-color:#27ae60; vertical-align:middle;"></span>',
-            "มูละ": "💰",
-            "อุตสาหะ": "🏃",
-            "มนตรี": "🤲",
-            "กาลี": '<span style="color:red; font-size:15px; font-weight:bold; vertical-align:middle; display:inline-block; line-height:10px;">🔺</span>'
+            "มูละ": '<span class="mono-emoji">💰</span>',
+            "อุตสาหะ": '<span class="mono-emoji">🏃</span>',
+            "มนตรี": '<span class="mono-emoji">🤲</span>',
+            "กาลี": '<span style="color:red; font-size:15px; font-weight:bold; vertical-align:middle; display:inline-flex; align-items:center; justify-content:center; line-height:1;">🔺</span>'
         };
 
         function initDateOptions() {
             const daySelect = document.getElementById("birthDaySelect");
             daySelect.innerHTML = "";
-            for (let i = 1; i <= 31; i++) {
-                daySelect.innerHTML += `<option value="${i}">${i}</option>`;
-            }
+            for (let i = 1; i <= 31; i++) daySelect.innerHTML += `<option value="${i}">${i}</option>`;
 
             const yearSelect = document.getElementById("birthYearBE");
             yearSelect.innerHTML = "";
             const currentYearBE = new Date().getFullYear() + 543;
-            for (let y = currentYearBE; y >= currentYearBE - 100; y--) {
-                yearSelect.innerHTML += `<option value="${y}">${y}</option>`;
-            }
+            for (let y = currentYearBE; y >= currentYearBE - 100; y--) yearSelect.innerHTML += `<option value="${y}">${y}</option>`;
+            
             yearSelect.value = 2527; 
             autoUpdateBirthDetails();
         }
@@ -417,15 +412,11 @@
             const bDay = dayVal;
 
             const bDate = new Date(bYear, bMonth, bDay);
-            const dayNumber = bDate.getDay() + 1;
-            document.getElementById("astroWeekdaySelect").value = dayNumber;
+            document.getElementById("astroWeekdaySelect").value = bDate.getDay() + 1;
 
             let adjustedYear = bYear;
             if (bMonth < 3 || (bMonth === 3 && bDay < 13)) adjustedYear -= 1;
-            
-            const diffFromBase = adjustedYear - 1984; 
-            const zodiacIndex = ((diffFromBase % 12) + 12) % 12;
-            
+            const zodiacIndex = ((adjustedYear - 1984 % 12) + 12) % 12;
             document.getElementById("astroZodiacSelect").selectedIndex = zodiacIndex;
         }
 
@@ -508,7 +499,8 @@
             });
         }
 
-        function getTaksaSymbolHtml(targetNum) {
+        // ฟังก์ชันดึงสัญลักษณ์ทักษา พร้อมเงื่อนไขกาลีตกภพเสีย
+        function getTaksaSymbolHtml(targetNum, houseName = "") {
             const mode = document.getElementById("chartTaksaSymbolMode").value; 
             if (mode === "none") return "";
             
@@ -516,9 +508,30 @@
             if (!taksaName) return "";
             
             const baseName = taksaName.replace("จร", ""); 
-            const symbol = taksaSymbols[baseName];
+            let symbol = taksaSymbols[baseName];
+
+            // วาดวงกลมแดงเตือน หาก "กาลี" ตกภพเสีย
+            if (baseName === "กาลี" && ["หินะ", "อริ", "มรณะ", "พยายะ"].includes(houseName)) {
+                symbol = `<span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border:2px solid red; border-radius:50%; box-sizing:border-box;">${symbol}</span>`;
+            }
             
-            return symbol ? `<span style="margin-right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 14px;">${symbol}</span>` : "";
+            return symbol ? `<span style="margin-right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 22px;">${symbol}</span>` : "";
+        }
+
+        // ฟังก์ชันจัดการสีพื้นหลังช่องภพ (ศรี=เขียว, กาลี=แดง)
+        function applyTaksaBackground(cellId, targetNum) {
+            const cell = document.getElementById(cellId);
+            if (!cell) return;
+            
+            cell.classList.remove('bg-sri', 'bg-kalee');
+            const mode = document.getElementById("chartTaksaSymbolMode").value; 
+            if (mode === "none") return;
+            
+            const taksaName = (mode === "orig") ? currentTaksaOrig[targetNum] : currentTaksaTrans[targetNum];
+            if (!taksaName) return;
+
+            if (taksaName.includes("ศรี")) cell.classList.add('bg-sri');
+            else if (taksaName.includes("กาลี")) cell.classList.add('bg-kalee');
         }
 
         const basicStarNames = ["", "อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
@@ -661,12 +674,17 @@
             });
             document.querySelectorAll('.taksa-cell').forEach(c => c.classList.remove('active-taksa'));
 
+            // เติมไฮไลท์เทา R7/R9 (ดึงข้อมูลจาก Attribute เพื่อความแม่นยำ 100%)
             for (let c = 1; c <= 7; c++) {
                 const cR7 = document.getElementById(`cell-R7-C${c}`);
                 const cR9 = document.getElementById(`cell-R9-C${c}`);
-                if (cR7 && cR9 && cR7.dataset.starname && cR7.dataset.starname === cR9.dataset.starname) {
-                    cR7.classList.add("star-highlight");
-                    cR9.classList.add("star-highlight");
+                if (cR7 && cR9) {
+                    const s7 = cR7.getAttribute('data-starname');
+                    const s9 = cR9.getAttribute('data-starname');
+                    if (s7 && s9 && s7 === s9) {
+                        cR7.classList.add("star-highlight");
+                        cR9.classList.add("star-highlight");
+                    }
                 }
             }
 
@@ -693,11 +711,11 @@
                 const cR9 = document.getElementById(`cell-R9-C${col}`);
                 if (cR9) {
                     cR9.classList.add('r9-active'); 
-                    const starName = cR9.dataset.starname;
+                    const starName = cR9.getAttribute('data-starname');
                     if (starName) {
                         for (let c = 1; c <= 7; c++) {
                             const cR7 = document.getElementById(`cell-R7-C${c}`);
-                            if (cR7 && cR7.dataset.starname === starName) cR7.classList.add('r7-active');
+                            if (cR7 && cR7.getAttribute('data-starname') === starName) cR7.classList.add('r7-active');
                         }
                         const num = basicStarNames.indexOf(starName);
                         if (num > 0) targetNums.add(num.toString());
@@ -805,9 +823,14 @@
                 const valR4 = monthSeq[c - 1];
                 const valR6 = yearSeq[c - 1];
 
-                document.getElementById(`title-R1-C${c}`).innerHTML = getTaksaSymbolHtml(valR2) + houseNamesR1[c - 1];
-                document.getElementById(`title-R3-C${c}`).innerHTML = getTaksaSymbolHtml(valR4) + houseNamesR3[c - 1];
-                document.getElementById(`title-R5-C${c}`).innerHTML = getTaksaSymbolHtml(valR6) + houseNamesR5[c - 1];
+                // ลงสีพื้นหลัง ศรี/กาลี ที่ช่องภพ
+                applyTaksaBackground(`cell-R1-C${c}`, valR2);
+                applyTaksaBackground(`cell-R3-C${c}`, valR4);
+                applyTaksaBackground(`cell-R5-C${c}`, valR6);
+
+                document.getElementById(`title-R1-C${c}`).innerHTML = getTaksaSymbolHtml(valR2, houseNamesR1[c - 1]) + houseNamesR1[c - 1];
+                document.getElementById(`title-R3-C${c}`).innerHTML = getTaksaSymbolHtml(valR4, houseNamesR3[c - 1]) + houseNamesR3[c - 1];
+                document.getElementById(`title-R5-C${c}`).innerHTML = getTaksaSymbolHtml(valR6, houseNamesR5[c - 1]) + houseNamesR5[c - 1];
 
                 const starR7Name = basicStarNames[valR6];
                 document.getElementById(`val-R7-C${c}`).innerHTML = `<span style="color: #7f8c8d; font-weight: normal; font-size: 12px;">${starR7Name}</span>`;
@@ -821,10 +844,11 @@
                 let r9Symbol = (sumR8 === 12) ? getTaksaSymbolHtml(8) : "";
                 document.getElementById(`val-R9-C${c}`).innerHTML = `<span style="color: #7f8c8d; font-weight: normal; font-size: 12px;">${r9Symbol}${powerR9Name}</span>`;
 
+                // บันทึก Data Attribute สำหรับเทียบชื่อดาวในฟังก์ชันอัปเดตกรอบ (แก้อาการบั๊กสีเทา)
                 const cellR7 = document.getElementById(`cell-R7-C${c}`);
                 const cellR9 = document.getElementById(`cell-R9-C${c}`);
-                if (cellR7) cellR7.dataset.starname = starR7Name;
-                if (cellR9) cellR9.dataset.starname = powerR9Name;
+                if (cellR7) cellR7.setAttribute('data-starname', starR7Name);
+                if (cellR9) cellR9.setAttribute('data-starname', powerR9Name);
 
                 const rels = getRelationships(valR6, powerData.star);
                 const cellR10 = document.getElementById(`val-R10-C${c}`);
