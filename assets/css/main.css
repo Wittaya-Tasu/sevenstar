@@ -435,3 +435,120 @@ button:hover { filter: brightness(0.92); }
 @media (max-width: 820px) {
   .good-bad-heading-row { align-items: flex-start; flex-direction: column; }
 }
+
+/* ===== Good/Bad table refinements v1.2 ===== */
+.good-bad-mode-label select {
+  min-width: 126px;
+  height: 34px;
+  padding: 5px 28px 5px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.good-bad-occurrence {
+  position: relative;
+}
+
+/* ภพเสีย: แดงเฉพาะเลขในตำแหน่งนั้น ไม่แดงทั้งคอลัมน์ */
+.good-bad-star.is-bad-number {
+  color: var(--danger);
+}
+.good-bad-column.is-bad .good-bad-star {
+  color: var(--primary-color);
+}
+.good-bad-column.is-bad .good-bad-star.is-bad-number {
+  color: var(--danger);
+}
+.good-bad-column.is-bad {
+  box-shadow: none;
+}
+
+/* กาลี: ตัวเลขทั้ง 3 จุดแดง + สามเหลี่ยมแดงมุมบนซ้าย */
+.good-bad-kalee-marker {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  color: var(--danger);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* แถวผลรวมแสดงเลขอย่างเดียวในรูปแบบเดียวกับ R8 */
+.good-bad-sum {
+  color: var(--primary-color);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.good-bad-result {
+  display: flex;
+  min-height: 82px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 8px;
+}
+
+/* Summary table ทางขวาของตารางดี-เสีย */
+.bad-summary-section {
+  width: 276px;
+  margin-top: 6px;
+}
+.bad-summary-title {
+  margin: 0 0 8px;
+  color: var(--primary-color);
+  font-size: 15px;
+  line-height: 1.25;
+}
+.bad-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.bad-summary-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid #111;
+  background: #fff;
+}
+.bad-summary-card {
+  min-height: 92px;
+  padding: 8px 8px 6px;
+  border-bottom: 1px solid #111;
+  text-align: center;
+}
+.bad-summary-card:last-child {
+  border-bottom: 0;
+}
+.bad-summary-label {
+  color: var(--danger);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+}
+.bad-summary-number {
+  margin-top: -2px;
+  color: #000;
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1.05;
+  text-align: right;
+}
+.bad-summary-star-name {
+  margin-top: 4px;
+  color: #111;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: right;
+}
+.bad-summary-card.is-kalee-summary .bad-summary-label {
+  color: var(--danger);
+}
+
+@media (max-width: 820px) {
+  .bad-summary-section { width: 100%; }
+}

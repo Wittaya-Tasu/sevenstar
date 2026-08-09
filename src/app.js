@@ -4,7 +4,7 @@ import { calculateBirthCore, calculateChartRows } from './chart-calculator.js';
 import { calculateTaksa } from './taksa-calculator.js';
 import { getRelationships } from './relationships.js';
 import { buildGoodBadTable } from './good-bad-calculator.js';
-import { renderGoodBadTable } from './good-bad-renderer.js';
+import { renderGoodBadTable, renderGoodBadSummary } from './good-bad-renderer.js';
 import { exportElementToPng } from './export-image.js';
 import {
   renderMainChart,
@@ -206,6 +206,8 @@ function renderGoodBadFromState() {
   if (!state.lastChart) {
     $('goodBadSection').hidden = true;
     $('goodBadTable').innerHTML = '';
+    $('goodBadSummarySection').hidden = true;
+    $('goodBadSummary').innerHTML = '';
     return;
   }
 
@@ -220,7 +222,9 @@ function renderGoodBadFromState() {
   });
 
   renderGoodBadTable($('goodBadTable'), tableData);
+  renderGoodBadSummary($('goodBadSummary'), tableData);
   $('goodBadSection').hidden = false;
+  $('goodBadSummarySection').hidden = false;
 }
 
 function calculateChart({ resetManualOverrides = false } = {}) {
@@ -446,6 +450,8 @@ function resetData() {
   $('manualOverridePanel').hidden = true;
   $('goodBadSection').hidden = true;
   $('goodBadTable').innerHTML = '';
+  $('goodBadSummarySection').hidden = true;
+  $('goodBadSummary').innerHTML = '';
   clearChartValues(state.data.chartLayout);
   renderMainChart($('mainChart'), state.data.chartLayout, APP_CONFIG.showRowLabels, onCellClick);
   renderTaksaPanel($('taksaPanel'), state.data.taksa, onTaksaClick);

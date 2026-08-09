@@ -32,5 +32,6 @@ assert(JSON.stringify(goodBad.stars) === JSON.stringify([1,2,3,4,5,6,7]), 'Good/
 assert(['หินะ','อริ','มรณะ','พยายะ'].every(name => goodBad.badHouses.includes(name)), 'Good/Bad rules contain all confirmed bad houses');
 assert(goodBad.badTaksaName === 'กาลี', 'Good/Bad Taksa rule uses กาลี');
 assert(goodBad.resultSource.numberRow === 'R6' && goodBad.resultSource.sumRow === 'R8', 'Good/Bad result follows R6 -> R8');
+assert(JSON.stringify(goodBad.summaryColumns) === JSON.stringify([['หินะ','อริ','กาลี'],['มรณะ','พยายะ']]), 'Good/Bad summary layout is configured');
 
 console.log('\nAll data checks passed.');

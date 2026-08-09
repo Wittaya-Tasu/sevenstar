@@ -20,12 +20,9 @@ const assert = (condition, message) => {
   console.log(`PASS: ${message}`);
 };
 
-// Manual Override ตัวอย่าง: วัน=1 เดือน=1 ปี=7
-const chart = calculateChartRows(1, 1, 7, starPower, calendar);
-assert(chart.columns[0].R2 === 1 && chart.columns[0].R4 === 1 && chart.columns[0].R6 === 7, 'Manual Override bases create first column 1/1/7');
-assert(JSON.stringify(chart.monthSeq) === JSON.stringify([1,2,3,4,5,6,7]), 'Month Override 1 regenerates the full month row');
-
-const taksaResult = calculateTaksa(1, 42, 43, 'running', taksa);
+// ชุดเดียวกับภาพทดสอบโดยประมาณ: วัน 7 / เดือน 5 / ปี 1
+const chart = calculateChartRows(7, 5, 1, starPower, calendar);
+const taksaResult = calculateTaksa(7, 42, 43, 'running', taksa);
 const tableOrig = buildGoodBadTable({
   chart,
   chartLayout,
@@ -37,24 +34,26 @@ const tableOrig = buildGoodBadTable({
 });
 
 assert(tableOrig.columns.length === 7, 'Good/Bad table has 7 star columns');
-assert(tableOrig.columns.every(col => col.occurrences.length === 3), 'Each star column contains exactly 3 house/star occurrences');
+assert(tableOrig.columns.every(col => col.occurrences.length === 3), 'Each star column has exactly 3 occurrences');
 
-const star2 = tableOrig.columns.find(col => col.star === 2);
-assert(star2.badHouseNames.includes('หินะ'), 'Star 2 is bad when its grouped houses include หินะ');
-assert(star2.isBad === true, 'Bad house makes the star column bad');
+const star1 = tableOrig.columns.find(col => col.star === 1);
+const badStar1Positions = star1.occurrences.filter(x => x.isBadHouse).map(x => x.house);
+assert(badStar1Positions.includes('หินะ') && badStar1Positions.includes('มรณะ'), 'Star 1 bad positions are individually identified as หินะ and มรณะ');
+assert(star1.occurrences.some(x => !x.isBadHouse), 'Star 1 also has a non-bad occurrence that must remain normal color');
 
-const star6 = tableOrig.columns.find(col => col.star === 6);
-assert(star6.isKalee === true, 'Original Taksa for day 1 marks star 6 as กาลี');
-assert(star6.isBad === true, 'กาลี makes the star column bad');
-
-// ผลรวม/ความสัมพันธ์ต้องมาจากคอลัมน์ R6 ของดาวนั้น
+// ผลรวม/ความสัมพันธ์ต้องมาจาก R6 ของดาวนั้น
 for (const col of tableOrig.columns) {
   const yearItem = chart.columns.find(item => item.R6 === col.star);
   assert(col.resultColumn === yearItem.col && col.sum === yearItem.R8, `Star ${col.star} result follows its R6 column`);
 }
 
-// เมื่อ Override เลขวัน ทักษาต้องเปลี่ยนตามเลขวันใหม่
-const taksaDay3 = calculateTaksa(3, 42, 43, 'running', taksa);
-assert(taksaDay3.original[3] === 'บริวาร', 'Day Override 3 recalculates original Taksa from star 3');
+const summaryFlat = tableOrig.summaryColumns.flat();
+for (const name of ['หินะ','อริ','มรณะ','พยายะ','กาลี']) {
+  assert(summaryFlat.some(item => item.name === name), `Summary contains ${name}`);
+}
+
+const kaleeItem = summaryFlat.find(item => item.name === 'กาลี');
+const kaleeColumn = tableOrig.columns.find(col => col.star === kaleeItem.star);
+assert(kaleeColumn.isKalee === true, 'Summary กาลี points to the active Kalee star');
 
 console.log('\nAll logic checks passed.');

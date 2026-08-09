@@ -8,6 +8,15 @@ function findColumnByRowValue(chart, rowKey, star) {
   return chart.columns.find(item => Number(item[rowKey]) === Number(star)) || null;
 }
 
+function starNameFromChart(chart, star) {
+  return findColumnByRowValue(chart, 'R6', star)?.R7 || '';
+}
+
+function findKaleeStar(activeTaksa, badTaksaName) {
+  const entry = Object.entries(activeTaksa || {}).find(([, name]) => normalizeTaksaName(name) === badTaksaName);
+  return entry ? Number(entry[0]) : null;
+}
+
 export function buildGoodBadTable({
   chart,
   chartLayout,
@@ -17,7 +26,7 @@ export function buildGoodBadTable({
   taksaMode,
   rules
 }) {
-  if (!chart?.columns?.length) return { columns: [] };
+  if (!chart?.columns?.length) return { columns: [], summaryColumns: [] };
 
   const activeTaksa = taksaMode === 'trans' ? taksaTransit : taksaOriginal;
   const badHouses = new Set(rules.badHouses || []);
@@ -41,7 +50,7 @@ export function buildGoodBadTable({
       };
     });
 
-    // ผลรวมและความสัมพันธ์ต้องยึดคอลัมน์ที่เลขดาวนั้นอยู่ใน R6 เท่านั้น
+    // ผลรวมและความสัมพันธ์ยึดคอลัมน์ที่เลขดาวนั้นอยู่ใน R6 เท่านั้น
     const yearItem = findColumnByRowValue(chart, rules.resultSource?.numberRow || 'R6', star);
     const relationList = yearItem
       ? (yearItem.relationships || getRelationships(yearItem.R6, yearItem.mappedStar, relationships))
@@ -54,6 +63,7 @@ export function buildGoodBadTable({
 
     return {
       star,
+      starName: starNameFromChart(chart, star),
       occurrences,
       resultColumn: yearItem?.col || null,
       sum: yearItem?.R8 ?? null,
@@ -70,5 +80,41 @@ export function buildGoodBadTable({
     };
   });
 
-  return { columns };
+  // สรุปตำแหน่งเสีย 4 ภพ + กาลี จากข้อมูลล่าสุดใน Main Chart
+  const summaryByName = {};
+  for (const badHouse of rules.badHouses || []) {
+    let found = null;
+    for (const column of columns) {
+      const occurrence = column.occurrences.find(item => item.house === badHouse);
+      if (occurrence) {
+        found = {
+          name: badHouse,
+          star: column.star,
+          starName: column.starName,
+          type: 'house'
+        };
+        break;
+      }
+    }
+    if (found) summaryByName[badHouse] = found;
+  }
+
+  const kaleeStar = findKaleeStar(activeTaksa, badTaksaName);
+  if (kaleeStar != null) {
+    summaryByName[badTaksaName] = {
+      name: badTaksaName,
+      star: kaleeStar,
+      starName: starNameFromChart(chart, kaleeStar),
+      type: 'taksa',
+      taksaMode
+    };
+  }
+
+  const summaryLayout = rules.summaryColumns || [
+    ['หินะ', 'อริ', 'กาลี'],
+    ['มรณะ', 'พยายะ']
+  ];
+  const summaryColumns = summaryLayout.map(names => names.map(name => summaryByName[name]).filter(Boolean));
+
+  return { columns, summaryColumns };
 }

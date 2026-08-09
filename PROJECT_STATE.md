@@ -43,3 +43,9 @@ Status: Functional MVP / Modular architecture / Manual Override + Good-Bad Table
 - Interpretation Panel
 - ปรับ Responsive UI เพิ่มเติม
 - เพิ่ม automated browser/UI test
+
+## structured-v1.2 update
+- Good/Bad table ใช้สีแดงแบบรายตำแหน่งสำหรับ 4 ภพเสีย
+- กาลีเป็นข้อยกเว้น: ทำดาวนั้นแดงครบทั้ง 3 occurrence และแสดง ▲ ทุกช่อง
+- Result row แสดงเลขผลรวมล้วน แล้วตามด้วย R10/R11
+- Right-side summary แสดงดาวของ หินะ, อริ, มรณะ, พยายะ และกาลีตามโหมดเดิม/จร
