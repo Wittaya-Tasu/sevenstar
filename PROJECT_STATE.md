@@ -1,7 +1,7 @@
 # PROJECT STATE
 
-Version: Structured v1.0
-Status: Functional MVP / Architecture refactor
+Version: Structured v1.1
+Status: Functional MVP / Modular architecture / Manual Override + Good-Bad Table
 
 ## ทำได้แล้ว
 - รับวัน เดือน ปี พ.ศ. และเวลาเกิด
@@ -18,12 +18,21 @@ Status: Functional MVP / Architecture refactor
 - Highlight แบบ interactive
 - Export PNG
 - ตรวจสอบการเชื่อม Google Sheets
+- Manual Override เลขฐาน วัน/เดือน/ปี หลังคำนวณ
+- Override เลขวันคำนวณทักษาใหม่ โดยอายุยังยึดวันเกิดจริง
+- ตารางดี-เสีย เรียงดาว 1–7
+- ตารางดี-เสียดึงภพ 3 ตำแหน่งจาก R1/R2, R3/R4, R5/R6
+- ผลรวม/ความสัมพันธ์ในตารางดี-เสียยึดคอลัมน์ R6 แล้วดึง R8/R10/R11
+- ไฮไลท์เลขดาวสีแดงจากภพเสียและกาลี
+- ตารางดี-เสียเลือกกาลีจากทักษาเดิมหรือทักษาจรได้
 
-## สถาปัตยกรรม Structured v1.0
+## สถาปัตยกรรม Structured v1.1
 - ข้อมูลแยกไว้ใน `data/`
+- กฎตารางดี-เสียอยู่ใน `data/good-bad-rules.json`
 - Logic แยกไว้ใน `src/`
 - CSS แยกจาก HTML
 - Knowledge Base อยู่ใน `docs/knowledge/`
+- KB-006 เก็บกฎ Manual Override + ตารางดี-เสีย
 - มี `AGENTS.md` สำหรับ AI Agent
 
 ## ยังไม่เสร็จ / ขั้นถัดไป
@@ -33,4 +42,4 @@ Status: Functional MVP / Architecture refactor
 - ฐานคำแปลความสัมพันธ์
 - Interpretation Panel
 - ปรับ Responsive UI เพิ่มเติม
-- Test cases ครอบคลุมกฎทั้งหมด
+- เพิ่ม automated browser/UI test

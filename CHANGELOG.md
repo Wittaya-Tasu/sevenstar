@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## Structured v1.1
+- เพิ่ม Manual Override เลขฐาน วัน / เดือน / ปี หลังคำนวณ
+- Manual Override เป็นค่าชั่วคราวและล้างเมื่อ Reset/Refresh หรือคำนวณฐานใหม่
+- เมื่อ Override เลขวัน ระบบคำนวณทักษาเดิม/จรใหม่ แต่ยังใช้อายุจากวันเกิดจริง
+- เพิ่ม “ตารางดี-เสีย” ใต้ Main Chart เรียงดาว 1–7
+- แต่ละดาวรวบรวมภพและเลข 3 ตำแหน่งจาก R2/R4/R6
+- ผลรวมและความสัมพันธ์ของตารางดี-เสียยึดคอลัมน์ตำแหน่งดาวใน R6 แล้วดึง R8/R10/R11
+- เพิ่มเกณฑ์ภพเสีย: หินะ, อริ, มรณะ, พยายะ
+- เพิ่มเกณฑ์กาลี โดยเลือกใช้ทักษาเดิมหรือทักษาจรได้
+- ดาวที่เข้าเกณฑ์เสียแสดงตัวเลขเป็นสีแดงในตารางดี-เสีย
+- เพิ่ม `data/good-bad-rules.json`
+- เพิ่ม `src/good-bad-calculator.js`
+- เพิ่ม `src/good-bad-renderer.js`
+- เพิ่ม `docs/knowledge/KB-006_Manual_Override_and_Good_Bad_Table_v1.0.md`
+- เพิ่ม `tools/test-logic.mjs`
+
 ## Structured v1.0
 - แยก `index.html` ออกเป็น HTML / CSS / Data / Logic
 - เพิ่ม JSON database สำหรับ Chart, Calendar, Taksa, Star Power, Relationships

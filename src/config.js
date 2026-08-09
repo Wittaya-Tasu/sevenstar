@@ -1,6 +1,6 @@
 export const APP_CONFIG = {
   appName: 'ระบบเลข 7 ตัว 4 ฐาน',
-  version: 'structured-v1.0',
+  version: 'structured-v1.1',
   showRowLabels: true,
   remoteDatabase: {
     enabled: true,

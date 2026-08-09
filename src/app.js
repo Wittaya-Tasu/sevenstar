@@ -3,6 +3,8 @@ import { loadAppData } from './data-loader.js';
 import { calculateBirthCore, calculateChartRows } from './chart-calculator.js';
 import { calculateTaksa } from './taksa-calculator.js';
 import { getRelationships } from './relationships.js';
+import { buildGoodBadTable } from './good-bad-calculator.js';
+import { renderGoodBadTable } from './good-bad-renderer.js';
 import { exportElementToPng } from './export-image.js';
 import {
   renderMainChart,
@@ -21,10 +23,16 @@ const state = {
   selectedTaksaNumber: null,
   currentTaksaOrig: {},
   currentTaksaTrans: {},
-  lastChart: null
+  lastChart: null,
+  baseNumbers: { day: null, month: null, year: null },
+  overrides: { day: null, month: null, year: null }
 };
 
 const $ = id => document.getElementById(id);
+
+function initOneToSevenSelect(select) {
+  select.innerHTML = Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+}
 
 function initDateOptions() {
   const { calendar } = state.data;
@@ -40,6 +48,14 @@ function initDateOptions() {
     .map((name, i) => `<option value="${i + 1}">วัน${name}</option>`).join('');
   $('astroZodiacSelect').innerHTML = calendar.zodiac
     .map((z, i) => `<option value="${z.number}" data-index="${i}">ปี${z.name}</option>`).join('');
+
+  ['overrideDay', 'overrideMonth', 'overrideYear'].forEach(id => initOneToSevenSelect($(id)));
+
+  const { goodBadRules } = state.data;
+  $('goodBadTaksaMode').innerHTML = goodBadRules.taksaModes
+    .map(item => `<option value="${item.value}">${item.label}</option>`).join('');
+  $('goodBadTaksaMode').value = goodBadRules.defaultTaksaMode || 'orig';
+  $('goodBadTitle').textContent = goodBadRules.title || 'ตารางดี-เสีย';
 
   autoUpdateBirthDetails();
 }
@@ -79,6 +95,42 @@ function resetSelections() {
   state.selectedPrimaryCells.clear();
   state.selectedR9Cols.clear();
   state.selectedTaksaNumber = null;
+}
+
+function resetOverrides() {
+  state.overrides = { day: null, month: null, year: null };
+}
+
+function effectiveNumbers() {
+  return {
+    day: state.overrides.day ?? state.baseNumbers.day,
+    month: state.overrides.month ?? state.baseNumbers.month,
+    year: state.overrides.year ?? state.baseNumbers.year
+  };
+}
+
+function syncOverridePanel() {
+  if (!state.lastChart) {
+    $('manualOverridePanel').hidden = true;
+    return;
+  }
+
+  $('manualOverridePanel').hidden = false;
+  const effective = effectiveNumbers();
+  $('overrideDay').value = String(effective.day);
+  $('overrideMonth').value = String(effective.month);
+  $('overrideYear').value = String(effective.year);
+
+  const hints = [
+    ['day', 'baseDayHint'],
+    ['month', 'baseMonthHint'],
+    ['year', 'baseYearHint']
+  ];
+
+  hints.forEach(([key, id]) => {
+    const changed = state.overrides[key] != null && state.overrides[key] !== state.baseNumbers[key];
+    $(id).textContent = changed ? `เดิม ${state.baseNumbers[key]}` : '';
+  });
 }
 
 function clearInteractiveClasses() {
@@ -132,7 +184,46 @@ function renderTaksaValues() {
   }
 }
 
-function calculateChart() {
+function markManualOverrideCells() {
+  const rowMap = { day: 2, month: 4, year: 6 };
+  Object.entries(rowMap).forEach(([key, row]) => {
+    const cell = $(`cell-R${row}-C1`);
+    if (!cell) return;
+    cell.classList.remove('manual-override-cell');
+    cell.removeAttribute('data-override-label');
+    cell.title = '';
+
+    const value = state.overrides[key];
+    if (value != null && value !== state.baseNumbers[key]) {
+      cell.classList.add('manual-override-cell');
+      cell.dataset.overrideLabel = 'แก้';
+      cell.title = `ปรับเลข${key === 'day' ? 'วัน' : key === 'month' ? 'เดือน' : 'ปี'}ด้วยมือ: ${state.baseNumbers[key]} → ${value}`;
+    }
+  });
+}
+
+function renderGoodBadFromState() {
+  if (!state.lastChart) {
+    $('goodBadSection').hidden = true;
+    $('goodBadTable').innerHTML = '';
+    return;
+  }
+
+  const tableData = buildGoodBadTable({
+    chart: state.lastChart.chart,
+    chartLayout: state.data.chartLayout,
+    relationships: state.data.relationships,
+    taksaOriginal: state.currentTaksaOrig,
+    taksaTransit: state.currentTaksaTrans,
+    taksaMode: $('goodBadTaksaMode').value,
+    rules: state.data.goodBadRules
+  });
+
+  renderGoodBadTable($('goodBadTable'), tableData);
+  $('goodBadSection').hidden = false;
+}
+
+function calculateChart({ resetManualOverrides = false } = {}) {
   let core;
   try {
     core = calculateBirthCore(selectedBirthInput(), state.data.calendar);
@@ -142,17 +233,26 @@ function calculateChart() {
   }
 
   resetSelections();
-  const dayNumber = Number($('astroWeekdaySelect').value) || core.dayNumber;
+
+  const dayNumberFromInput = Number($('astroWeekdaySelect').value) || core.dayNumber;
   const zodiacIndex = $('astroZodiacSelect').selectedIndex;
   const selectedZodiac = state.data.calendar.zodiac[zodiacIndex] || core.zodiac;
-  const yearNumber = selectedZodiac.number;
-  const monthNumber = core.monthNumber;
+
+  state.baseNumbers = {
+    day: dayNumberFromInput,
+    month: core.monthNumber,
+    year: selectedZodiac.number
+  };
+  if (resetManualOverrides) resetOverrides();
+
+  const effective = effectiveNumbers();
 
   $('fullAge').textContent = `${core.age.fullYears} ปี ${core.age.fullMonths} เดือน`;
   $('runningAge').textContent = String(core.age.runningAge);
 
+  // ทักษาใช้เลขวันหลัง Override แต่ใช้อายุจากวันเกิดจริงเสมอ
   const taksaResult = calculateTaksa(
-    dayNumber,
+    effective.day,
     core.age.fullYears,
     core.age.runningAge,
     $('ageMode').value,
@@ -162,8 +262,20 @@ function calculateChart() {
   state.currentTaksaTrans = taksaResult.transit;
   renderTaksaValues();
 
-  const chart = calculateChartRows(dayNumber, monthNumber, yearNumber, state.data.starPower, state.data.calendar);
-  state.lastChart = { core, dayNumber, yearNumber, chart };
+  const chart = calculateChartRows(
+    effective.day,
+    effective.month,
+    effective.year,
+    state.data.starPower,
+    state.data.calendar
+  );
+
+  state.lastChart = {
+    core,
+    baseNumbers: { ...state.baseNumbers },
+    effectiveNumbers: { ...effective },
+    chart
+  };
 
   chart.columns.forEach(item => {
     const c = item.col;
@@ -182,6 +294,7 @@ function calculateChart() {
     if (r9Cell) r9Cell.dataset.starname = item.R9;
 
     const rels = getRelationships(item.R6, item.mappedStar, state.data.relationships);
+    item.relationships = rels; // เก็บผลเดียวกับ R10/R11 ไว้ใน Chart Model สำหรับตารางดี-เสีย
     setValue(10, c, rels[0] ? formatRelationText(rels[0]) : '', true);
     setValue(11, c, rels[1] ? formatRelationText(rels[1]) : '', true);
 
@@ -190,7 +303,24 @@ function calculateChart() {
     applyTaksaToHouse(5, c, item.R6, state.data.chartLayout.houses.R5[c - 1]);
   });
 
+  syncOverridePanel();
+  markManualOverrideCells();
+  renderGoodBadFromState();
   updateInteractiveHighlights();
+}
+
+function applyOverride(key, rawValue) {
+  if (!state.lastChart) return;
+  const value = Number(rawValue);
+  if (!Number.isInteger(value) || value < 1 || value > 7) return;
+  state.overrides[key] = value === state.baseNumbers[key] ? null : value;
+  calculateChart({ resetManualOverrides: false });
+}
+
+function clearOverridesAndRecalculate() {
+  if (!state.lastChart) return;
+  resetOverrides();
+  calculateChart({ resetManualOverrides: false });
 }
 
 function onCellClick(row, col) {
@@ -227,7 +357,6 @@ function highlightSumCell(col) {
 }
 
 function updateInteractiveHighlights() {
-  // เก็บสีศรี/กาลีไว้โดยคำนวณใหม่หลังล้าง class
   clearInteractiveClasses();
   if (state.lastChart) {
     state.lastChart.chart.columns.forEach(item => {
@@ -237,6 +366,8 @@ function updateInteractiveHighlights() {
       applyTaksaToHouse(5, c, item.R6, state.data.chartLayout.houses.R5[c - 1]);
     });
   }
+
+  markManualOverrideCells();
 
   // ไฮไลท์เทาเมื่อชื่อดาว R7 และชื่อกำลังดาว R9 ตรงกัน
   for (let c = 1; c <= 7; c++) {
@@ -305,11 +436,16 @@ function updateInteractiveHighlights() {
 
 function resetData() {
   resetSelections();
+  resetOverrides();
   state.lastChart = null;
+  state.baseNumbers = { day: null, month: null, year: null };
   state.currentTaksaOrig = {};
   state.currentTaksaTrans = {};
   $('fullAge').textContent = '-';
   $('runningAge').textContent = '-';
+  $('manualOverridePanel').hidden = true;
+  $('goodBadSection').hidden = true;
+  $('goodBadTable').innerHTML = '';
   clearChartValues(state.data.chartLayout);
   renderMainChart($('mainChart'), state.data.chartLayout, APP_CONFIG.showRowLabels, onCellClick);
   renderTaksaPanel($('taksaPanel'), state.data.taksa, onTaksaClick);
@@ -318,11 +454,23 @@ function resetData() {
 
 function bindEvents() {
   ['birthDaySelect', 'birthMonthSelect', 'birthYearBE'].forEach(id => $(id).addEventListener('change', autoUpdateBirthDetails));
-  $('calculateBtn').addEventListener('click', calculateChart);
+
+  $('calculateBtn').addEventListener('click', () => calculateChart({ resetManualOverrides: true }));
   $('resetBtn').addEventListener('click', resetData);
-  $('ageMode').addEventListener('change', () => state.lastChart && calculateChart());
-  $('taksaDisplayMode').addEventListener('change', () => state.lastChart && calculateChart());
-  $('chartTaksaSymbolMode').addEventListener('change', () => state.lastChart && calculateChart());
+
+  // ตัวเลือกเหล่านี้ต้องคำนวณซ้ำโดยรักษา Manual Override ไว้
+  $('ageMode').addEventListener('change', () => state.lastChart && calculateChart({ resetManualOverrides: false }));
+  $('taksaDisplayMode').addEventListener('change', () => state.lastChart && calculateChart({ resetManualOverrides: false }));
+  $('chartTaksaSymbolMode').addEventListener('change', () => state.lastChart && calculateChart({ resetManualOverrides: false }));
+
+  $('overrideDay').addEventListener('change', event => applyOverride('day', event.target.value));
+  $('overrideMonth').addEventListener('change', event => applyOverride('month', event.target.value));
+  $('overrideYear').addEventListener('change', event => applyOverride('year', event.target.value));
+  $('clearOverridesBtn').addEventListener('click', clearOverridesAndRecalculate);
+
+  // เปลี่ยนเฉพาะเกณฑ์กาลีของตารางดี-เสีย ไม่ต้องคำนวณ Main Chart ใหม่
+  $('goodBadTaksaMode').addEventListener('change', renderGoodBadFromState);
+
   $('exportBtn').addEventListener('click', async () => {
     try {
       await exportElementToPng($('export-area'));

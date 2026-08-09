@@ -6,7 +6,8 @@ const DATA_FILES = {
   starPower: './data/star-power.json',
   relationships: './data/relationships.json',
   taksa: './data/taksa.json',
-  taksaMeanings: './data/interpretations/taksa-meanings.json'
+  taksaMeanings: './data/interpretations/taksa-meanings.json',
+  goodBadRules: './data/good-bad-rules.json'
 };
 
 async function loadJSON(path) {

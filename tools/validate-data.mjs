@@ -11,6 +11,7 @@ const calendar = read('data/calendar-mapping.json');
 const power = read('data/star-power.json');
 const rel = read('data/relationships.json');
 const taksa = read('data/taksa.json');
+const goodBad = read('data/good-bad-rules.json');
 
 const assert = (condition, message) => {
   if (!condition) throw new Error(`FAIL: ${message}`);
@@ -27,5 +28,9 @@ assert([9,11,13,14,16,18].every(n => power.powers[String(n)].star === null), 'Sp
 assert(rel.sameStarLabel === 'กำลังตัวเอง', 'Same star label is กำลังตัวเอง');
 assert(JSON.stringify(taksa.gridPositions) === JSON.stringify([1,2,3,6,null,4,8,5,7]), 'Taksa grid positions are correct');
 assert(JSON.stringify(taksa.transitCountingPath) === JSON.stringify([1,5,2,3,4,7,5,8,6]), 'Taksa transit path is correct');
+assert(JSON.stringify(goodBad.stars) === JSON.stringify([1,2,3,4,5,6,7]), 'Good/Bad table stars are 1 through 7');
+assert(['หินะ','อริ','มรณะ','พยายะ'].every(name => goodBad.badHouses.includes(name)), 'Good/Bad rules contain all confirmed bad houses');
+assert(goodBad.badTaksaName === 'กาลี', 'Good/Bad Taksa rule uses กาลี');
+assert(goodBad.resultSource.numberRow === 'R6' && goodBad.resultSource.sumRow === 'R8', 'Good/Bad result follows R6 -> R8');
 
 console.log('\nAll data checks passed.');

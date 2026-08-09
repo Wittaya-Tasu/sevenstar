@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "title": "ตารางดี-เสีย",
+  "stars": [1, 2, 3, 4, 5, 6, 7],
+  "sourceRows": [
+    {"key": "day", "houseRow": "R1", "numberRow": "R2", "label": "วัน"},
+    {"key": "month", "houseRow": "R3", "numberRow": "R4", "label": "เดือน"},
+    {"key": "year", "houseRow": "R5", "numberRow": "R6", "label": "ปี"}
+  ],
+  "resultSource": {
+    "numberRow": "R6",
+    "sumRow": "R8",
+    "relationshipRows": ["R10", "R11"]
+  },
+  "badHouses": ["หินะ", "อริ", "มรณะ", "พยายะ"],
+  "badTaksaName": "กาลี",
+  "taksaModes": [
+    {"value": "orig", "label": "ทักษาเดิม"},
+    {"value": "trans", "label": "ทักษาจร"}
+  ],
+  "defaultTaksaMode": "orig"
+}

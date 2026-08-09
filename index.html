@@ -70,10 +70,47 @@
           <option value="trans">ทักษาจร</option>
         </select>
       </div>
+
+      <div id="manualOverridePanel" class="manual-override-panel" hidden>
+        <div class="manual-override-heading">
+          <strong>✎ ปรับเลขฐานหลังคำนวณ</strong>
+          <span class="manual-override-note">แก้ชั่วคราวเฉพาะผังนี้ และไม่เปลี่ยนวันเกิดจริง</span>
+        </div>
+        <div class="form-group">
+          <label>เลขวัน:</label>
+          <select id="overrideDay"></select>
+          <span id="baseDayHint" class="base-number-hint"></span>
+
+          <label>เลขเดือน:</label>
+          <select id="overrideMonth"></select>
+          <span id="baseMonthHint" class="base-number-hint"></span>
+
+          <label>เลขปี:</label>
+          <select id="overrideYear"></select>
+          <span id="baseYearHint" class="base-number-hint"></span>
+
+          <button id="clearOverridesBtn" type="button" class="button-light">คืนค่าจากการคำนวณ</button>
+        </div>
+      </div>
     </section>
 
     <section id="export-area" class="export-area">
-      <div id="mainChart" class="main-chart" aria-label="กระดานเลข 7 ตัว 4 ฐาน"></div>
+      <div class="left-panel-stack">
+        <div id="mainChart" class="main-chart" aria-label="กระดานเลข 7 ตัว 4 ฐาน"></div>
+
+        <section id="goodBadSection" class="good-bad-section" hidden>
+          <div class="good-bad-heading-row">
+            <div>
+              <h2 id="goodBadTitle" class="good-bad-title">ตารางดี-เสีย</h2>
+              <div class="good-bad-subtitle">เรียงเลขดาว 1–7 จากข้อมูลในแผนผังหลัก</div>
+            </div>
+            <label class="good-bad-mode-label">พิจารณากาลีจาก:
+              <select id="goodBadTaksaMode"></select>
+            </label>
+          </div>
+          <div id="goodBadTable" class="good-bad-grid" aria-label="ตารางดี-เสีย"></div>
+        </section>
+      </div>
 
       <aside class="right-panel">
         <div id="taksaPanel" class="taksa-panel" aria-label="ตารางทักษา"></div>
