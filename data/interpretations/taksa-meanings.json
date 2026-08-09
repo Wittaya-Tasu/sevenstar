@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "items": [
+    {"name":"บริวาร", "symbol":"👤"},
+    {"name":"อายุ", "symbol":"✚"},
+    {"name":"เดช", "symbol":"✊"},
+    {"name":"ศรี", "symbol":"■"},
+    {"name":"มูละ", "symbol":"💰"},
+    {"name":"อุตสาหะ", "symbol":"🏃"},
+    {"name":"มนตรี", "symbol":"🤲"},
+    {"name":"กาลี", "symbol":"▲"}
+  ]
+}
