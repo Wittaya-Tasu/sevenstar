@@ -1,4 +1,4 @@
-# Architecture — SevenStar Structured v1.1
+# Architecture — SevenStar Structured v1.3
 
 ## หลักการ
 Repository แบ่งเป็น 4 ชั้น
@@ -62,7 +62,7 @@ Main Chart ล่าสุด
    ↓
 ดึง R8 + R10 + R11 จากคอลัมน์เดียวกัน
    ↓
-ตรวจ badHouses + กาลีเดิม/จร
+ตรวจ badHouses + โหมดกาลี (ปิด/เดิม/จร)
    ↓
 Render ตารางดี-เสีย
 ```
@@ -70,4 +70,8 @@ Render ตารางดี-เสีย
 กฎตารางดี-เสียเก็บใน `data/good-bad-rules.json` ส่วน Logic อยู่ใน `src/good-bad-calculator.js`
 
 ## Google Sheets
-`src/data-loader.js` ตรวจสอบ Google Apps Script ได้ แต่ Structured v1.1 ยังใช้ local JSON เป็นหลัก การเปลี่ยนให้ Google Sheets เป็น Source of Truth ต้องกำหนด schema ก่อน
+`src/data-loader.js` ตรวจสอบ Google Apps Script ได้ แต่ Structured v1.3 ยังใช้ local JSON เป็นหลัก การเปลี่ยนให้ Google Sheets เป็น Source of Truth ต้องกำหนด schema ก่อน
+
+
+## R7/R9 Shared-Star Highlight v1.3
+ระบบสร้าง Set ของชื่อดาวใน R7 และ Set ของชื่อกำลังดาวใน R9 แล้วหา Intersection ระหว่างสอง Set ชื่อที่อยู่ใน Intersection จะถูก Highlight สีเทาทุกตำแหน่งใน R7/R9 โดยไม่ผูกกับคอลัมน์เดียวกัน

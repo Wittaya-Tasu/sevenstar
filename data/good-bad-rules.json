@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "title": "ตารางดี-เสีย",
   "stars": [
     1,
@@ -46,6 +46,10 @@
   ],
   "badTaksaName": "กาลี",
   "taksaModes": [
+    {
+      "value": "none",
+      "label": "ปิดทักษา"
+    },
     {
       "value": "orig",
       "label": "ทักษาเดิม"

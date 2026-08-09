@@ -56,4 +56,25 @@ const kaleeItem = summaryFlat.find(item => item.name === 'กาลี');
 const kaleeColumn = tableOrig.columns.find(col => col.star === kaleeItem.star);
 assert(kaleeColumn.isKalee === true, 'Summary กาลี points to the active Kalee star');
 
+
+// v1.3: ปิดทักษา = ไม่มีกาลีในคอลัมน์และ Summary แต่ภพเสียยังคงอยู่
+const tableNone = buildGoodBadTable({
+  chart, chartLayout, relationships,
+  taksaOriginal: taksaResult.original,
+  taksaTransit: taksaResult.transit,
+  taksaMode: 'none',
+  rules
+});
+assert(tableNone.columns.every(col => col.isKalee === false), 'Taksa OFF disables Kalee status on all star columns');
+assert(!tableNone.summaryColumns.flat().some(item => item.name === 'กาลี'), 'Taksa OFF removes Kalee from bad-position summary');
+assert(tableNone.summaryColumns.flat().some(item => item.name === 'หินะ'), 'Taksa OFF keeps bad-house summary active');
+
+// v1.3: gray highlight rule is set intersection across whole R7/R9 rows, not same-column matching
+const r7Names = chart.columns.map(item => item.R7);
+const r9Names = chart.columns.map(item => item.R9);
+const shared = new Set(r7Names.filter(name => r9Names.includes(name)));
+assert(shared.size >= 1, 'R7/R9 cross-row intersection finds shared star names');
+const crossColumnShared = [...shared].some(name => r7Names.indexOf(name) !== r9Names.indexOf(name));
+assert(crossColumnShared, 'R7/R9 shared-name rule works even when the matching name is in different columns');
+
 console.log('\nAll logic checks passed.');

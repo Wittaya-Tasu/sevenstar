@@ -1,7 +1,7 @@
 # PROJECT STATE
 
-Version: Structured v1.1
-Status: Functional MVP / Modular architecture / Manual Override + Good-Bad Table
+Version: Structured v1.3
+Status: Functional MVP / Modular architecture / Manual Override + Good-Bad Table v1.3
 
 ## ทำได้แล้ว
 - รับวัน เดือน ปี พ.ศ. และเวลาเกิด
@@ -26,7 +26,7 @@ Status: Functional MVP / Modular architecture / Manual Override + Good-Bad Table
 - ไฮไลท์เลขดาวสีแดงจากภพเสียและกาลี
 - ตารางดี-เสียเลือกกาลีจากทักษาเดิมหรือทักษาจรได้
 
-## สถาปัตยกรรม Structured v1.1
+## สถาปัตยกรรม Structured v1.3
 - ข้อมูลแยกไว้ใน `data/`
 - กฎตารางดี-เสียอยู่ใน `data/good-bad-rules.json`
 - Logic แยกไว้ใน `src/`
@@ -49,3 +49,9 @@ Status: Functional MVP / Modular architecture / Manual Override + Good-Bad Table
 - กาลีเป็นข้อยกเว้น: ทำดาวนั้นแดงครบทั้ง 3 occurrence และแสดง ▲ ทุกช่อง
 - Result row แสดงเลขผลรวมล้วน แล้วตามด้วย R10/R11
 - Right-side summary แสดงดาวของ หินะ, อริ, มรณะ, พยายะ และกาลีตามโหมดเดิม/จร
+
+## structured-v1.3 update
+- เพิ่มโหมด `ปิดทักษา` ใน “พิจารณากาลีจาก” โดยยังคงตรวจ 4 ภพเสียตามปกติ
+- เปลี่ยนชื่อ summary เป็น “สรุปตำแหน่งเสีย” และจัดให้อยู่ระดับเดียวกับตารางดี-เสีย
+- ลดขนาด summary card ให้สมดุลกับ Good/Bad table
+- แก้กฎสีเทา R7/R9: ใช้ชื่อที่ซ้ำกันระหว่างทั้งแถว R7 และทั้งแถว R9 แบบข้ามคอลัมน์

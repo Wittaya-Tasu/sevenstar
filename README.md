@@ -1,8 +1,8 @@
-# SevenStar WebApp — Structured v1.1
+# SevenStar WebApp — Structured v1.3
 
 WebApp “เลข 7 ตัว 4 ฐาน” สำหรับ GitHub Pages โดยแยก **ข้อมูล**, **กฎคำนวณ**, **UI**, และ **องค์ความรู้** ออกจาก `index.html` เพื่อให้แก้ไขและขยายระบบได้ง่าย
 
-## ฟังก์ชันใหม่ใน v1.1
+## ฟังก์ชันสำคัญถึง v1.3
 
 - Manual Override เลขฐาน วัน / เดือน / ปี หลังคำนวณ
 - Override เลขวันแล้วคำนวณทักษาเดิมและทักษาจรใหม่
@@ -11,6 +11,10 @@ WebApp “เลข 7 ตัว 4 ฐาน” สำหรับ GitHub Pages �
 - ผลรวม/ความสัมพันธ์ของดาวในตารางดี-เสียยึดตำแหน่งดาวใน R6 แล้วดึง R8/R10/R11
 - เกณฑ์เสียจากภพ หินะ / อริ / มรณะ / พยายะ และทักษา กาลี
 - เลือกพิจารณากาลีจากทักษาเดิมหรือทักษาจรได้
+
+- ตารางดี-เสียเลือก `ปิดทักษา / ทักษาเดิม / ทักษาจร` ได้
+- ตารางสรุปด้านขวาใช้ชื่อ “สรุปตำแหน่งเสีย” และจัดระดับเดียวกับตารางดี-เสีย
+- R7/R9 ไฮไลท์สีเทาจากชื่อดาวที่ซ้ำกันระหว่างทั้งสองแถวแบบข้ามคอลัมน์
 
 ## ใช้แทน Repository เดิม
 
@@ -62,7 +66,9 @@ sevenstar/
 │       ├── KB-003_Taksa_System_v1.0.md
 │       ├── KB-004_Star_Power_Mapping_v1.0.md
 │       ├── KB-005_Relationship_Rules_v1.0.md
-│       └── KB-006_Manual_Override_and_Good_Bad_Table_v1.0.md
+│       ├── KB-006_Manual_Override_and_Good_Bad_Table_v1.0.md
+│       ├── KB-006_Manual_Override_and_Good_Bad_Table_v1.1.md
+│       └── KB-006_Manual_Override_and_Good_Bad_Table_v1.2.md
 └── tools/
     ├── validate-data.mjs
     └── test-logic.mjs

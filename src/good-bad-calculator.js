@@ -28,7 +28,7 @@ export function buildGoodBadTable({
 }) {
   if (!chart?.columns?.length) return { columns: [], summaryColumns: [] };
 
-  const activeTaksa = taksaMode === 'trans' ? taksaTransit : taksaOriginal;
+  const activeTaksa = taksaMode === 'none' ? {} : (taksaMode === 'trans' ? taksaTransit : taksaOriginal);
   const badHouses = new Set(rules.badHouses || []);
   const badTaksaName = rules.badTaksaName || 'กาลี';
 

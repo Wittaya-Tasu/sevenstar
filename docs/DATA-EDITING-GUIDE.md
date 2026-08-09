@@ -1,4 +1,4 @@
-# Data Editing Guide — SevenStar Structured v1.1
+# Data Editing Guide — SevenStar Structured v1.3
 
 แก้ข้อมูลโดยเลือกไฟล์ตามชนิดข้อมูล ไม่ควรฝังกฎกลับเข้า `index.html`
 
@@ -32,3 +32,10 @@ Manual Override เป็น State ชั่วคราวใน `src/app.js` �
 ```
 
 หากในอนาคตต้องเพิ่ม/ลดภพเสีย ให้แก้ `data/good-bad-rules.json` ก่อน และอัปเดต Knowledge Base ที่เกี่ยวข้องให้ตรงกัน
+
+
+## v1.3 — โหมดปิดทักษาและ R7/R9 Highlight
+
+- ตัวเลือก `ปิดทักษา / ทักษาเดิม / ทักษาจร` อยู่ใน `data/good-bad-rules.json` → `taksaModes`
+- เมื่อ `taksaMode = none` ตารางดี-เสียจะไม่ใช้กาลี แต่ยังใช้ `badHouses` ตามปกติ
+- สีเทา R7/R9 เป็น Logic ใน `src/app.js`: หาชื่อดาวที่อยู่ทั้งใน R7 และ R9 แล้ว Highlight ทุกตำแหน่งของชื่อนั้น ไม่พิจารณาว่าอยู่คอลัมน์เดียวกันหรือไม่

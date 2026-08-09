@@ -373,14 +373,22 @@ function updateInteractiveHighlights() {
 
   markManualOverrideCells();
 
-  // ไฮไลท์เทาเมื่อชื่อดาว R7 และชื่อกำลังดาว R9 ตรงกัน
+  // ไฮไลท์เทาแบบข้ามคอลัมน์: ชื่อใดที่ปรากฏทั้งใน R7 และ R9
+  // ให้ทำสีเทาทุกช่องของชื่อนั้นในทั้งสองแถว ไม่จำเป็นต้องอยู่คอลัมน์เดียวกัน
+  const r7Names = new Set();
+  const r9Names = new Set();
+  for (let c = 1; c <= 7; c++) {
+    const r7Name = $(`cell-R7-C${c}`)?.dataset.starname;
+    const r9Name = $(`cell-R9-C${c}`)?.dataset.starname;
+    if (r7Name) r7Names.add(r7Name);
+    if (r9Name) r9Names.add(r9Name);
+  }
+  const sharedStarNames = new Set([...r7Names].filter(name => r9Names.has(name)));
   for (let c = 1; c <= 7; c++) {
     const r7 = $(`cell-R7-C${c}`);
     const r9 = $(`cell-R9-C${c}`);
-    if (r7?.dataset.starname && r7.dataset.starname === r9?.dataset.starname) {
-      r7.classList.add('star-highlight');
-      r9.classList.add('star-highlight');
-    }
+    if (r7?.dataset.starname && sharedStarNames.has(r7.dataset.starname)) r7.classList.add('star-highlight');
+    if (r9?.dataset.starname && sharedStarNames.has(r9.dataset.starname)) r9.classList.add('star-highlight');
   }
 
   const targetNums = new Set();
